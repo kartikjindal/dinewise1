@@ -1,27 +1,35 @@
-import Navbar from '@/components/Navbar'
-import Hero from '@/components/Hero'
-import About from '@/components/About'
-import Services from '@/components/Services'
-import RestaurantSection from '@/components/dashboard/RestaurantSection'
-import TechStack from '@/components/TechStack'
-import Metrics from '@/components/Metrics'
-import Testimonials from '@/components/Testimonials'
-import Contact from '@/components/Contact'
-import Footer from '@/components/Footer'
+import Intro from '@/components/site/Intro'
+import ScrollColors from '@/components/site/ScrollColors'
+import Navbar from '@/components/site/Navbar'
+import Hero from '@/components/site/Hero'
+import Services from '@/components/site/Services'
+import DayTimeline from '@/components/site/DayTimeline'
+import Team from '@/components/site/Team'
+import Numbers from '@/components/site/Numbers'
+import Work from '@/components/site/Work'
+import Owner from '@/components/site/Owner'
+import Reviews from '@/components/site/Reviews'
+import Faq from '@/components/site/Faq'
+import Contact from '@/components/site/Contact'
 
 export default function Home() {
   return (
-    <main>
+    <>
+      <Intro />
       <Navbar />
-      <Hero />
-      <About />
-      <Services />
-      <RestaurantSection />
-      <TechStack />
-      <Metrics />
-      <Testimonials />
-      <Contact />
-      <Footer />
-    </main>
+      <main>
+        <Hero />
+        <Services />
+        <DayTimeline />
+        <Team />
+        <Numbers />
+        <Work />
+        <Owner />
+        <Reviews />
+        <Faq />
+        <Contact />
+      </main>
+      <ScrollColors />
+    </>
   )
 }

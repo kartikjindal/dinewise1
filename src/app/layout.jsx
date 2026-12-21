@@ -1,4 +1,4 @@
-import { Inter, Outfit } from 'next/font/google'
+import { Inter, Bricolage_Grotesque } from 'next/font/google'
 import './globals.css'
 import SmoothScrollProvider from '@/components/SmoothScrollProvider'
 
@@ -8,9 +8,9 @@ const inter = Inter({
   display: 'swap',
 })
 
-const outfit = Outfit({
+const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
-  variable: '--font-outfit',
+  variable: '--font-bricolage',
   display: 'swap',
 })
 
@@ -90,14 +90,14 @@ const jsonLd = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en-GB" className={`${inter.variable} ${outfit.variable}`}>
+    <html lang="en-GB" className={`${inter.variable} ${bricolage.variable}`}>
       <head>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
       </head>
-      <body className={`${inter.className} noise`}>
+      <body>
         <SmoothScrollProvider>{children}</SmoothScrollProvider>
       </body>
     </html>
