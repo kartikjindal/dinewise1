@@ -12,7 +12,7 @@ export default function KPIBox({ title, beforeValue, afterValue, growth, accent 
       </h4>
       
       <div className="flex items-end justify-between items-center mb-1">
-        <div className="text-3xl font-bold text-gray-900 tracking-tight" style={{ fontFamily: 'var(--font-outfit)' }}>
+        <div className="text-3xl font-bold text-gray-900 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
           {afterValue}
         </div>
         <div className="text-xs font-bold px-2 py-1 rounded border border-green-200 bg-green-50 text-green-600">

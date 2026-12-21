@@ -1,38 +1,59 @@
 'use client'
 
-import { useEffect, useRef } from 'react'
+import { useEffect } from 'react'
 import Lenis from '@studio-freight/lenis'
 import gsap from 'gsap'
-import ScrollTrigger from 'gsap/ScrollTrigger'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 gsap.registerPlugin(ScrollTrigger)
 
-export default function SmoothScrollProvider({ children }) {
-  const lenisRef = useRef(null)
+/** Scroll smoothly to an element or selector, with or without Lenis. */
+export function scrollToTarget(target) {
+  const el = typeof target === 'string' ? document.querySelector(target) : target
+  if (!el) return
+  if (window.__lenis) window.__lenis.scrollTo(el, { offset: -20 })
+  else el.scrollIntoView({ behavior: 'smooth' })
+}
 
+export default function SmoothScrollProvider({ children }) {
   useEffect(() => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    if (reduce) return
+
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      orientation: 'vertical',
-      gestureOrientation: 'vertical',
       smoothWheel: true,
     })
+    window.__lenis = lenis
 
-    lenisRef.current = lenis
-
-    // Sync GSAP ticker with Lenis
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000)
-    })
+    const raf = (time) => lenis.raf(time * 1000)
+    gsap.ticker.add(raf)
     gsap.ticker.lagSmoothing(0)
-
-    // Sync Lenis scroll with ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update)
 
+    // In-page links go through Lenis so they glide instead of jumping.
+    const onClick = (e) => {
+      const a = e.target.closest('a[href^="#"]')
+      if (!a) return
+      const id = a.getAttribute('href')
+      if (id === '#top') {
+        e.preventDefault()
+        lenis.scrollTo(0)
+        return
+      }
+      const el = id.length > 1 && document.querySelector(id)
+      if (!el) return
+      e.preventDefault()
+      lenis.scrollTo(el, { offset: -20 })
+    }
+    document.addEventListener('click', onClick)
+
     return () => {
+      document.removeEventListener('click', onClick)
+      gsap.ticker.remove(raf)
       lenis.destroy()
-      gsap.ticker.remove((time) => lenis.raf(time * 1000))
+      window.__lenis = undefined
     }
   }, [])
 

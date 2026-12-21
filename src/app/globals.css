@@ -1,197 +1,326 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-display: 'Outfit', system-ui, sans-serif;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-inter), system-ui, sans-serif;
 
-  --color-brand: #f97316;
-  --color-brand-light: #fb923c;
-  --color-brand-dark: #ea580c;
-  --color-surface: #fafafa;
-  --color-surface-2: #f5f5f5;
-  --color-surface-3: #ffffff;
-  --color-border: #e5e7eb;
-  --color-text: #111827;
-  --color-text-muted: #6b7280;
+  --color-tomato: #ff8a7a;
+  --color-tomato-ink: #3d0f09;
+  --color-tomato-deep: #5b1a12;
+  --color-cocoa: #2b1a14;
 }
 
 html {
-  scroll-behavior: auto; /* Lenis handles smooth scroll */
+  scroll-behavior: auto; /* Lenis handles smooth scrolling */
 }
 
 body {
-  background-color: #fafafa;
-  color: #111827;
-  font-family: 'Inter', system-ui, sans-serif;
+  /* Animated by ScrollColors as each section comes into view */
+  background-color: #ff8a7a;
+  color: #2b1a14;
+  font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 4px;
-}
-::-webkit-scrollbar-track {
-  background: #fafafa;
-}
-::-webkit-scrollbar-thumb {
-  background: #f97316;
-  border-radius: 2px;
-}
-
-/* GSAP will-change optimizations */
-.gsap-target {
-  will-change: transform, opacity;
-}
-
-/* Gradient text utility */
-.gradient-text {
-  background: linear-gradient(135deg, #f97316 0%, #fb923c 50%, #ea580c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-/* Glass card */
-.glass {
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #e5e7eb;
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
-}
-
-/* Grain noise overlay */
-.noise::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
-  z-index: 9999;
-  opacity: 0.04;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
-  background-size: 200px 200px;
-}
-
-/* Section transitions */
-section {
-  position: relative;
-}
-
-/* Clip-path utility for reveal */
-.clip-reveal {
-  clip-path: inset(0 0 100% 0);
-}
-.clip-reveal-done {
-  clip-path: inset(0 0 0% 0);
-}
-
-/* Split word containers */
-.word-wrapper {
-  overflow: hidden;
-  display: inline-block;
-}
-
-/* Button base */
-.btn-primary {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background: linear-gradient(135deg, #f97316, #ea580c);
+::selection {
+  background: #3d0f09;
   color: #fff;
-  font-weight: 600;
-  letter-spacing: 0.025em;
-  border-radius: 0.625rem;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  cursor: pointer;
-  border: none;
-  font-family: inherit;
-  font-size: 0.9375rem;
-}
-.btn-primary:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 25px rgba(249, 115, 22, 0.25);
-}
-.btn-primary:active {
-  transform: translateY(0);
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
+:focus-visible {
+  outline: 3px solid #2b1a14;
+  outline-offset: 3px;
+}
+
+/* Giant faded word behind the mascot */
+.watermark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: rgb(255 255 255 / 0.6);
+  white-space: nowrap;
+  user-select: none;
+  pointer-events: none;
+}
+
+/* Glossy pill used for buttons, chips and the navbar */
+.glass {
+  background: rgb(255 255 255 / 0.55);
+  border: 1px solid rgb(255 255 255 / 0.85);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.9), 0 10px 30px rgb(0 0 0 / 0.06);
+}
+
+/* ---------- Jelly pill: glossy input bar used in the hero and contact form ---------- */
+.jelly-pill {
+  --pill: #5b1a12;
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--pill), #ff3b5c 22%) 0%,
+    var(--pill) 48%,
+    color-mix(in srgb, var(--pill), #000 22%) 100%
+  );
+  border: 2px solid color-mix(in srgb, var(--pill), #ff4d6d 45%);
+  box-shadow:
+    inset 0 2px 0 rgb(255 255 255 / 0.22),
+    inset 0 -8px 16px rgb(0 0 0 / 0.28),
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 40px color-mix(in srgb, var(--pill), transparent 55%);
+}
+/* Curved highlight streak at the top-left */
+.jelly-shine {
+  position: absolute;
+  z-index: -1;
+  left: 18px;
+  top: 6px;
+  width: min(34%, 200px);
+  height: 34px;
+  border-top: 3px solid rgb(255 255 255 / 0.5);
+  border-left: 3px solid transparent;
+  border-radius: 40px 0 0 0;
+  pointer-events: none;
+}
+/* Small dash to the right of the streak */
+.jelly-dash {
+  position: absolute;
+  z-index: -1;
+  top: 6px;
+  left: calc(18px + min(34%, 200px) + 14px);
+  width: 22px;
+  height: 3px;
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.45);
+  pointer-events: none;
+}
+/* Soft glowing line along the bottom */
+.jelly-glow {
+  position: absolute;
+  z-index: -1;
+  left: 30%;
+  right: 30%;
+  bottom: 5px;
+  height: 3px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--pill), #ff4d6d 70%);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--pill), #ff4d6d 70%);
+  pointer-events: none;
+}
+/* Chunky embossed text for what the visitor types (and the placeholder) */
+.jelly-input {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  color: #ffe1db;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 -1px 0 rgb(255 255 255 / 0.15);
+}
+.jelly-input::placeholder {
+  color: #e9a69a;
+  opacity: 1;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.25), 0 -1px 0 rgb(255 255 255 / 0.15);
+}
+/* Glossy white button */
+.jelly-btn {
+  font-family: var(--font-display);
+  font-weight: 800;
+  color: var(--pill, #5b1a12);
+  background: linear-gradient(180deg, #ffffff 0%, #fff1ee 60%, #ffe2dc 100%);
+  box-shadow:
+    inset 0 -3px 0 rgb(0 0 0 / 0.08),
+    inset 0 2px 0 #fff,
+    0 4px 10px rgb(0 0 0 / 0.18);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.jelly-btn:hover { transform: scale(1.05); }
+.jelly-btn:active { transform: scale(0.94); }
+
+/* Owner's-question speech pill with the little thought dots */
+.ask {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.18), 0 12px 24px rgb(0 0 0 / 0.12);
+}
+.ask::after,
+.ask::before {
+  content: '';
+  position: absolute;
+  border-radius: 999px;
+  background: inherit;
+}
+.ask::after {
+  width: 12px;
+  height: 12px;
+  right: -18px;
+  bottom: 2px;
+}
+.ask::before {
+  width: 7px;
+  height: 7px;
+  right: -30px;
+  bottom: -6px;
+}
+
+/* ---------- Dumpling, the mascot ---------- */
+.dv-dumpling {
+  position: relative;
+  display: inline-block;
+  flex: none;
+}
+.dv-body-wrap {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 100%;
+}
+.dv-body {
+  position: absolute;
+  inset: 6%;
+  border-radius: 52% 48% 46% 54% / 55% 52% 48% 45%;
+  background:
+    radial-gradient(circle at 32% 26%, rgb(255 255 255 / 0.75) 0 6%, transparent 22%),
+    radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--c), #fff 30%) 0%, var(--c) 45%, color-mix(in srgb, var(--c), #000 22%) 100%);
+  box-shadow:
+    inset -10px -16px 30px color-mix(in srgb, var(--c), #000 25%),
+    inset 10px 12px 24px rgb(255 255 255 / 0.35),
+    0 20px 40px color-mix(in srgb, var(--c), transparent 60%);
+  animation: dv-wobble 5s ease-in-out infinite;
+}
+.dv-gloss {
+  position: absolute;
+  left: 20%;
+  top: 12%;
+  width: 30%;
+  height: 16%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.65);
+  transform: rotate(-20deg);
+  filter: blur(1px);
+}
+.dv-gloss-sm {
+  position: absolute;
+  right: 18%;
+  top: 22%;
+  width: 7%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.7);
+}
+.dv-eyes {
+  position: absolute;
+  left: 50%;
+  top: 44%;
+  display: flex;
+  gap: 17%;
+  width: 40%;
+  margin-left: -20%;
   justify-content: center;
-  gap: 0.5rem;
-  padding: 0.875rem 2rem;
-  background: #ffffff;
-  color: #111827;
-  font-weight: 600;
-  letter-spacing: 0.025em;
-  border-radius: 0.625rem;
-  border: 1px solid #d1d5db;
-  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-  cursor: pointer;
-  font-family: inherit;
-  font-size: 0.9375rem;
 }
-.btn-secondary:hover {
-  transform: translateY(-2px);
-  border-color: #f97316;
-  background: rgba(249, 115, 22, 0.05);
+.dv-eye {
+  position: relative;
+  width: 22%;
+  aspect-ratio: 3 / 4;
+  border-radius: 50%;
+  background: #1b0f0c;
+  animation: dv-blink 4.5s infinite;
+  transform-origin: 50% 50%;
 }
+.dv-eye::after {
+  content: '';
+  position: absolute;
+  width: 38%;
+  height: 30%;
+  left: 18%;
+  top: 14%;
+  border-radius: 50%;
+  background: #fff;
+}
+.dv-cheek {
+  position: absolute;
+  top: 60%;
+  width: 13%;
+  height: 7%;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.28);
+}
+.dv-cheek-l { left: 24%; }
+.dv-cheek-r { right: 24%; }
+.dv-shadow {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -4%;
+  height: 8%;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 0.12);
+  filter: blur(6px);
+  animation: dv-shadow 5s ease-in-out infinite;
+}
+.dv-acc {
+  position: absolute;
+  right: -14%;
+  top: -10%;
+  width: 52%;
+  height: 52%;
+  overflow: visible;
+  fill: rgb(255 255 255 / 0.78);
+  stroke: color-mix(in srgb, var(--c), #000 45%);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.15));
+  transform-origin: 30% 70%;
+  animation: dv-float 3.4s ease-in-out infinite;
+}
+.dv-acc .dv-acc-ink { fill: color-mix(in srgb, var(--c), #000 45%); stroke: none; }
+.dv-acc .dv-acc-screen { fill: color-mix(in srgb, var(--c), #fff 40%); }
+.dv-acc .dv-acc-line { stroke: color-mix(in srgb, var(--c), #000 45%); fill: none; }
 
-/* Card hover lift */
-.card-hover {
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+@keyframes dv-wobble {
+  0%, 100% { border-radius: 52% 48% 46% 54% / 55% 52% 48% 45%; transform: translateY(0) scale(1, 1); }
+  30% { border-radius: 48% 52% 52% 48% / 50% 56% 44% 50%; transform: translateY(-3%) scale(0.98, 1.02); }
+  60% { border-radius: 54% 46% 48% 52% / 52% 48% 52% 48%; transform: translateY(1%) scale(1.02, 0.98); }
 }
-.card-hover:hover {
-  transform: translateY(-6px) scale(1.01);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.08); /* softer shadow for light mode */
+@keyframes dv-shadow {
+  0%, 100% { transform: scaleX(1); opacity: 1; }
+  30% { transform: scaleX(0.9); opacity: 0.8; }
 }
-
-/* Orange glow accent */
-.glow-orange {
-  box-shadow: 0 0 40px rgba(249, 115, 22, 0.1);
+@keyframes dv-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
 }
-.glow-orange:hover {
-  box-shadow: 0 0 60px rgba(249, 115, 22, 0.2);
-}
-
-/* Horizontal rule gradient */
-.hr-gradient {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(249, 115, 22, 0.3), transparent);
-  border: none;
+@keyframes dv-float {
+  0%, 100% { translate: 0 0; rotate: 0deg; }
+  50% { translate: 0 -6%; rotate: 4deg; }
 }
 
 /* Marquee */
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee var(--marquee-speed, 40s) linear infinite;
+}
+.marquee[data-reverse] { animation-direction: reverse; }
+.marquee-wrap:hover .marquee { animation-play-state: paused; }
 @keyframes marquee {
-  from { transform: translateX(0); }
   to { transform: translateX(-50%); }
 }
-.marquee-track {
-  animation: marquee 30s linear infinite;
-}
 
-/* Counter animation flash */
-@keyframes countFlash {
-  0% { color: #f97316; }
-  100% { color: #111827; }
-}
-
-/* Stagger fade-up (used as fallback for mobile) */
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
+@media (prefers-reduced-motion: reduce) {
+  .dv-body,
+  .dv-shadow,
+  .dv-eye,
+  .dv-acc,
+  .marquee {
+    animation: none !important;
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-.animate-fade-up {
-  animation: fadeUp 0.6s ease forwards;
 }

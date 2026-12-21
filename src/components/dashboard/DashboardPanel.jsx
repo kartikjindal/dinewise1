@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 
 import KPIBox from './KPIBox'
 import BarComparison from './BarComparison'
@@ -64,7 +65,7 @@ export default function DashboardPanel({ isOpen, data }) {
         {/* Dashboard Header & Tabs */}
         <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 pb-6 border-b border-gray-200 gap-6">
           <div>
-            <h3 className="text-xl font-bold text-gray-900 mb-1 tracking-tight" style={{ fontFamily: 'var(--font-outfit)' }}>
+            <h3 className="text-xl font-bold text-gray-900 mb-1 tracking-tight" style={{ fontFamily: 'var(--font-display)' }}>
               Growth Dashboard: {data.restaurant}
             </h3>
             <p className="text-gray-500 text-sm">Campaign Duration: 6 Months</p>
