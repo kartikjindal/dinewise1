@@ -41,6 +41,11 @@ h3 {
   outline-offset: 3px;
 }
 
+/* Headings and panels that only receive focus from code */
+[tabindex='-1']:focus-visible {
+  outline: none;
+}
+
 /* Giant faded word behind the mascot */
 .watermark {
   font-family: var(--font-display);
@@ -321,6 +326,30 @@ h3 {
   .dv-eye,
   .dv-acc,
   .marquee {
+    animation: none !important;
+  }
+}
+
+/* ---------- Service demos and planner ---------- */
+.demo-in { animation: demo-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+.demo-pop { animation: demo-pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.demo-stamp { animation: demo-stamp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.demo-bar { transform-origin: 50% 100%; animation: demo-bar 0.6s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.voice-bar { animation: voice-bar 0.7s ease-in-out infinite alternate; }
+.eco-flow { animation: eco-flow 1.2s linear infinite; }
+.plan-pop { transform-box: fill-box; transform-origin: 50% 100%; animation: demo-stamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes demo-pop { from { opacity: 0; transform: scale(0.9) translateY(6px); } }
+@keyframes demo-stamp { from { opacity: 0; transform: scale(0.2); } }
+@keyframes demo-bar { from { transform: scaleY(0); } }
+@keyframes voice-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+@keyframes eco-flow { to { stroke-dashoffset: -5; } }
+
+.plan-dialog::backdrop { background: rgb(43 26 20 / 0.5); }
+.plan-dialog[open] { animation: demo-in 0.45s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-in, .demo-pop, .demo-stamp, .demo-bar, .voice-bar, .eco-flow, .plan-pop, .plan-dialog[open] {
     animation: none !important;
   }
 }

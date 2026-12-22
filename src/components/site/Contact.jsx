@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Dumpling from './Dumpling'
 import { contact, nav } from '@/data/site'
+import { openPlanner } from '@/lib/plan'
 
 const empty = { name: '', email: '', restaurant: '', message: '' }
 
@@ -21,8 +22,18 @@ export default function Contact() {
       setForm((f) => ({ ...f, message: `I want my restaurant ${e.detail}.` }))
       setExpanded(true)
     }
+    // The planner hands over a finished brief.
+    const onBrief = (e) => {
+      setForm((f) => ({ ...f, message: e.detail.message, restaurant: e.detail.restaurant || f.restaurant }))
+      setStatus('idle')
+      setExpanded(true)
+    }
     window.addEventListener('dv:wish', onWish)
-    return () => window.removeEventListener('dv:wish', onWish)
+    window.addEventListener('dv:brief', onBrief)
+    return () => {
+      window.removeEventListener('dv:wish', onWish)
+      window.removeEventListener('dv:brief', onBrief)
+    }
   }, [])
 
   useEffect(() => {
@@ -142,7 +153,10 @@ export default function Contact() {
           </form>
         )}
 
-        <p className="mt-5 text-[15px]">We reply within 24 hours · No spam, ever.</p>
+        <button type="button" onClick={() => openPlanner()} className="mt-5 min-h-11 px-3 text-[17px] font-semibold underline underline-offset-4 hover:no-underline">
+          Not sure what to write? Plan it in five questions
+        </button>
+        <p className="mt-2 text-[15px]">We reply within 24 hours · No spam, ever.</p>
         <p className="mt-2 text-[15px]">
           Or write to{' '}
           <a href={`mailto:${contact.email}`} className="font-semibold underline underline-offset-4">

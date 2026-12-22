@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import gsap from 'gsap'
 import { nav } from '@/data/site'
+import { openPlanner } from '@/lib/plan'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -59,13 +60,13 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-2">
-          <a
-            href="#contact"
+          <button
+            type="button"
+            onClick={() => openPlanner()}
             className="rounded-full bg-[#2b1a14] whitespace-nowrap px-4 py-3 text-sm font-semibold text-white shadow-[inset_0_2px_0_rgb(255_255_255/0.2)] transition-transform hover:scale-[1.03] active:scale-95 sm:px-6"
           >
-            <span className="sm:hidden">Free audit</span>
-            <span className="hidden sm:inline">Book a free audit</span>
-          </a>
+            Plan your project
+          </button>
           <button
             type="button"
             className="grid h-11 w-11 place-items-center rounded-full bg-white/70 md:hidden"
