@@ -206,7 +206,7 @@ export const contact = {
 
 export const nav = [
   { id: 'services', label: 'Services' },
-  { id: 'day', label: 'How we work' },
   { id: 'work', label: 'Work' },
+  { id: 'steps', label: 'How we work' },
   { id: 'faq', label: 'Questions' },
 ]

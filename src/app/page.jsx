@@ -3,12 +3,14 @@ import ScrollColors from '@/components/site/ScrollColors'
 import Navbar from '@/components/site/Navbar'
 import Hero from '@/components/site/Hero'
 import Ecosystem from '@/components/site/Ecosystem'
+import OwnChannel from '@/components/site/OwnChannel'
 import Services from '@/components/site/Services'
 import DayTimeline from '@/components/site/DayTimeline'
 import Team from '@/components/site/Team'
 import Numbers from '@/components/site/Numbers'
 import Work from '@/components/site/Work'
 import Owner from '@/components/site/Owner'
+import Steps from '@/components/site/Steps'
 import Reviews from '@/components/site/Reviews'
 import Faq from '@/components/site/Faq'
 import Contact from '@/components/site/Contact'
@@ -22,12 +24,14 @@ export default function Home() {
       <main>
         <Hero />
         <Ecosystem />
+        <OwnChannel />
         <Services />
         <DayTimeline />
         <Team />
         <Numbers />
         <Work />
         <Owner />
+        <Steps />
         <Reviews />
         <Faq />
         <Contact />

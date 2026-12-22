@@ -31,7 +31,6 @@ const spots = Object.fromEntries(
 export default function Ecosystem() {
   const rootRef = useRef(null)
   const panelRef = useRef(null)
-  const hoverTimer = useRef(null)
   const [active, setActive] = useState('pos')
   const [orders, setOrders] = useState([
     { id: 101, source: 'App', status: 'cooking', items: [{ name: 'Smash burger', qty: 1 }, { name: 'Cold coffee', qty: 2 }] },
@@ -52,21 +51,13 @@ export default function Ecosystem() {
     panelRef.current?.focus({ preventScroll: true })
   }
 
-  // Hovering a pill opens it. The short wait means a mouse that only
-  // passes over a pill on its way to the demo doesn't switch it. Touch uses taps.
+  // Hovering a pill opens it straight away. Touch and keyboard use the click.
   const pickProps = (id) => ({
     onPointerEnter: (e) => {
-      if (e.pointerType !== 'mouse') return
-      clearTimeout(hoverTimer.current)
-      hoverTimer.current = setTimeout(() => setActive(id), 130)
+      if (e.pointerType === 'mouse') setActive(id)
     },
-    onPointerLeave: () => clearTimeout(hoverTimer.current),
-    onClick: () => {
-      clearTimeout(hoverTimer.current)
-      setActive(id)
-    },
+    onClick: () => setActive(id),
   })
-  useEffect(() => () => clearTimeout(hoverTimer.current), [])
 
   useEffect(() => {
     const mm = gsap.matchMedia(rootRef)
