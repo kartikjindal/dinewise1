@@ -109,8 +109,8 @@ export default function Hero() {
           What does your restaurant need today?
         </h1>
         <p className="hero-in mt-[2vh] max-w-3xl text-base leading-relaxed sm:text-lg">
-          DineVibe is one growth studio that becomes whatever your restaurant needs: ads, delivery apps, social, WhatsApp
-          and menus. For a big launch, it brings the whole team.
+          DineVibe becomes whatever your restaurant needs: billing, your own ordering app, AI phone calls, ads and social.
+          One team, all of it connected.
         </p>
 
         <div className="relative flex h-[clamp(150px,24vh,380px)] w-full items-center justify-center sm:h-[clamp(160px,27vh,380px)]">

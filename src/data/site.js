@@ -183,7 +183,7 @@ export const faqs = [
   },
   {
     q: 'Can I start with just one service?',
-    a: 'Yes. Pick the channel that hurts most today, whether that’s ads, delivery apps or WhatsApp, and add more when you’re ready.',
+    a: 'Yes. Pick the channel that hurts most today, whether that’s billing, your own app, ads or WhatsApp, and add more when you’re ready.',
   },
   {
     q: 'Do you work outside Mumbai?',
@@ -191,7 +191,7 @@ export const faqs = [
   },
   {
     q: 'Which platforms do you use?',
-    a: 'Google Ads, Meta Ads, Zomato, Swiggy, HubSpot, WhatsApp, Klaviyo and GA4, joined up into one plan.',
+    a: 'For marketing: Google Ads, Meta Ads, Zomato, Swiggy, HubSpot, WhatsApp, Klaviyo and GA4, joined up into one plan.',
   },
 ]
 
@@ -206,7 +206,7 @@ export const contact = {
 
 export const nav = [
   { id: 'services', label: 'Services' },
-  { id: 'day', label: 'How we work' },
   { id: 'work', label: 'Work' },
+  { id: 'steps', label: 'How we work' },
   { id: 'faq', label: 'Questions' },
 ]

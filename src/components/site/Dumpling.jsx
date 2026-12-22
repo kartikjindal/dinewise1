@@ -47,6 +47,27 @@ const accessories = {
       <path d="M32 26 H68 M32 42 H62 M32 56 H66 M32 70 H56" fill="none" strokeWidth="5" strokeLinecap="round" className="dv-acc-line" />
     </g>
   ),
+  till: (
+    <g>
+      <rect x="10" y="10" width="80" height="56" rx="9" />
+      <rect x="19" y="19" width="62" height="38" rx="4" className="dv-acc-screen" />
+      <path d="M50 66 V80 M28 88 H72" fill="none" strokeWidth="8" strokeLinecap="round" />
+    </g>
+  ),
+  hat: (
+    <g>
+      <path d="M26 58 C2 54 6 22 30 26 C36 4 64 4 70 26 C94 22 98 54 74 58 V84 H26 Z" strokeLinejoin="round" />
+      <path d="M26 72 H74" fill="none" strokeWidth="4" />
+    </g>
+  ),
+  screen: (
+    <g>
+      <rect x="4" y="16" width="92" height="66" rx="9" />
+      <path d="M4 34 H96" fill="none" strokeWidth="4" />
+      <circle cx="16" cy="25" r="3" className="dv-acc-ink" />
+      <path d="M20 50 H56 M20 66 H44" fill="none" strokeWidth="6" strokeLinecap="round" className="dv-acc-line" />
+    </g>
+  ),
   question: (
     <g>
       <path d="M30 34 Q30 10 52 10 Q74 10 74 30 Q74 44 58 50 Q52 53 52 62 V66" fill="none" strokeWidth="13" strokeLinecap="round" />

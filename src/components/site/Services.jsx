@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Dumpling from './Dumpling'
 import { services } from '@/data/site'
+import { openPlanner } from '@/lib/plan'
 
 const bodyColors = {
   ads: '#ff9f1c',
@@ -66,15 +67,15 @@ export default function Services() {
 
   return (
     <section
-      id="services"
+      id="marketing"
       ref={rootRef}
       data-bg={services[0].bg}
       className="relative overflow-hidden px-5 py-28 text-[#3a2600]"
       aria-roledescription="carousel"
-      aria-label="Services"
+      aria-label="Marketing services"
     >
       <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
-        <p className="svc-in text-[15px] font-semibold">Swipe Dumpling sideways to see what else it becomes.</p>
+        <p className="svc-in text-[15px] font-semibold">Now fill the tables. Swipe Dumpling sideways to meet your marketing team.</p>
         <h2 className="svc-in mt-3 max-w-3xl text-[clamp(2.5rem,5.5vw,4.5rem)] font-extrabold leading-[1.02]">
           One studio instead of six agencies.
         </h2>
@@ -147,6 +148,14 @@ export default function Services() {
             </button>
           ))}
         </div>
+
+        <button
+          type="button"
+          onClick={() => openPlanner(s.id === 'branding' ? 'brand' : 'marketing')}
+          className="mt-7 rounded-full bg-white px-7 py-3.5 text-base font-bold transition-transform hover:scale-[1.03] active:scale-95"
+        >
+          Add to my plan
+        </button>
       </div>
     </section>
   )
