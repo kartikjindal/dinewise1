@@ -161,17 +161,6 @@ export const reviews = [
   },
 ]
 
-export const tools = [
-  'Google Ads',
-  'Meta Ads',
-  'Zomato',
-  'Swiggy',
-  'HubSpot',
-  'WhatsApp',
-  'Klaviyo',
-  'GA4',
-]
-
 export const faqs = [
   {
     q: 'How soon will I see results?',
@@ -186,8 +175,8 @@ export const faqs = [
     a: 'Yes. Pick the channel that hurts most today, whether that’s billing, your own app, ads or WhatsApp, and add more when you’re ready.',
   },
   {
-    q: 'Do you work outside Mumbai?',
-    a: 'Yes. We’re based in Mumbai and work with restaurants across India. Most of the cafés on this page are in Bengaluru.',
+    q: 'Do you work with restaurants in my city?',
+    a: 'Yes. We work with restaurants across India, wherever you are.',
   },
   {
     q: 'Which platforms do you use?',
@@ -201,7 +190,6 @@ export const contact = {
   whatsapp: 'https://wa.me/919258494901',
   instagram: 'https://www.instagram.com/dinevibe.studio',
   linkedin: 'https://www.linkedin.com/company/dinewise-studio',
-  location: 'Mumbai, India (serving nationwide)',
 }
 
 export const nav = [

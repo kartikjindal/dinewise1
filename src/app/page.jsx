@@ -14,11 +14,14 @@ import Steps from '@/components/site/Steps'
 import Reviews from '@/components/site/Reviews'
 import Faq from '@/components/site/Faq'
 import Contact from '@/components/site/Contact'
+import Footer from '@/components/site/Footer'
+import Doodles from '@/components/site/Doodles'
 import Planner from '@/components/site/Planner'
 
 export default function Home() {
   return (
     <>
+      <Doodles />
       <Intro />
       <Navbar />
       <main>
@@ -36,6 +39,7 @@ export default function Home() {
         <Faq />
         <Contact />
       </main>
+      <Footer />
       <Planner />
       <ScrollColors />
     </>
