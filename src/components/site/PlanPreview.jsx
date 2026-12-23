@@ -1,6 +1,16 @@
+import { Handset, Heart, Scooter } from './Icons'
+
 const awnings = { cafe: '#ff8a7a', dine: '#c8321f', qsr: '#ffb703', cloud: '#2f80ff', bar: '#8f5cff' }
 const signs = { cafe: 'CAFÉ', dine: 'RESTAURANT', qsr: 'TAKEAWAY', cloud: 'CLOUD KITCHEN', bar: 'BAR' }
-const specials = { cafe: '☕', dine: '🍛', qsr: '🍔', cloud: '🍱', bar: '🍹' }
+
+// Little plaques on the wall for what they already have, drawn in a 20×20 frame.
+const plaques = {
+  photos: <><path d="M4 7 h3 l1.5 -2 h3 l1.5 2 h3 v8 h-12 Z" /><circle cx="10" cy="11" r="2.2" /></>,
+  listing: <><path d="M5 8 h10 l1 8 h-12 Z" /><path d="M7.5 8 a2.5 3 0 0 1 5 0" /></>,
+  social: <path d="M4 5 h12 v8 h-6 l-3 3 v-3 h-3 Z" />,
+  logo: <path d="M10 4 l2 4 4 .5 -3 3 .8 4.5 -3.8 -2 -3.8 2 .8 -4.5 -3 -3 4 -.5 Z" />,
+  pos: <><rect x="4" y="4" width="12" height="8" rx="1" /><path d="M10 12 v4 M7 16 h6" /></>,
+}
 
 /** Someone strolling along the pavement. */
 function Guest({ color, delay, back }) {
@@ -82,7 +92,6 @@ export default function PlanPreview({ answers, name }) {
 
       {/* Window and door */}
       <rect x="110" y="182" width="112" height="72" rx="8" fill={open ? '#ffe08a' : '#cdb9aa'} className={`transition-colors duration-700 ${open ? 'pv-glow' : ''}`} />
-      {kind && <text key={kind} x="202" y="248" textAnchor="middle" fontSize="26" className="plan-pop">{specials[kind]}</text>}
       <rect x="240" y="182" width="50" height="108" rx="8" fill="#2b1a14" />
       <rect x="240" y="182" width="50" height="108" rx="8" fill="#5b3a2c" className="pv-door" style={{ transform: open ? 'scaleX(0.35)' : 'scaleX(1)' }} />
       {open && (
@@ -98,7 +107,7 @@ export default function PlanPreview({ answers, name }) {
       {has('calls') && (
         <g className="plan-pop">
           <path d="M166 188 h30 a8 8 0 0 1 8 8 v14 a8 8 0 0 1 -8 8 h-16 l-9 9 v-9 h-5 a8 8 0 0 1 -8 -8 v-14 a8 8 0 0 1 8 -8Z" fill="#12a594" />
-          <text x="181" y="210" textAnchor="middle" fontSize="15" className="pv-ring">📞</text>
+          <g className="pv-ring"><g transform="translate(181 203)"><Handset size={16} /></g></g>
         </g>
       )}
       {has('app') && (
@@ -111,12 +120,14 @@ export default function PlanPreview({ answers, name }) {
       {has('marketing') && (
         <g className="plan-pop">
           <g className="pv-sway"><rect x="58" y="12" width="150" height="38" rx="19" fill="#ffd166" /><text x="133" y="36" textAnchor="middle" fontSize="14" fontWeight="800" fill="#3a2600">Everyone’s talking</text></g>
-          {[0, 1, 2].map((i) => <text key={i} x={36 + i * 16} y="150" fontSize="16" className="pv-heart" style={{ animationDelay: `${i * 0.8}s` }}>❤️</text>)}
+          {[0, 1, 2].map((i) => <g key={i} className="pv-heart" style={{ animationDelay: `${i * 0.8}s` }}><g transform={`translate(${44 + i * 16} 145)`}><Heart size={16} /></g></g>)}
         </g>
       )}
-      {has('unsure') && <text x="185" y="52" textAnchor="middle" fontSize="36" className="pv-glow">💡</text>}
+      {has('unsure') && (
+        <g className="pv-glow"><circle cx="185" cy="38" r="20" fill="#ffd166" /><text x="185" y="46" textAnchor="middle" fontSize="24" fontWeight="800" fill="#3a2600">?</text></g>
+      )}
       {['photos', 'listing', 'social', 'logo', 'pos'].filter((x) => have.includes(x)).map((x, i) => (
-        <text key={x} x={116 + i * 24} y="280" textAnchor="middle" fontSize="19" className="plan-pop">{{ photos: '📸', listing: '🛍️', social: '💬', logo: '🎨', pos: '🧾' }[x]}</text>
+        <g key={x} className="plan-pop"><g transform={`translate(${107 + i * 25} 261)`} fill="none" stroke="#2b1a14" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect width="21" height="21" rx="5" fill="#ffd166" stroke="none" />{plaques[x]}</g></g>
       ))}
 
       {/* Street life */}
@@ -124,7 +135,7 @@ export default function PlanPreview({ answers, name }) {
       {has('marketing') && <Guest color="#a9d4ff" delay={-4} back />}
       {has('marketing') && open && <Guest color="#c6efa8" delay={-6} />}
       {has('riders') && (
-        <g className="pv-ride"><g className="pv-bob"><g transform="scale(-1 1)"><text x="0" y="290" textAnchor="middle" fontSize="44">🛵</text></g><path d="M-34 272 h-14 M-34 282 h-22" stroke="#fff" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" /></g></g>
+        <g className="pv-ride"><g className="pv-bob"><g transform="translate(0 290) scale(0.85)"><Scooter /></g><path d="M-42 268 h-14 M-42 280 h-22" stroke="#fff" strokeOpacity="0.5" strokeWidth="3" strokeLinecap="round" /></g></g>
       )}
     </svg>
   )

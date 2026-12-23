@@ -4,7 +4,6 @@ export const caseStudies = [
     restaurant: 'Paper & Pie',
     category: 'Minimalist Cafe & Roastery',
     image: 'https://images.unsplash.com/photo-1554118811-1e0d58224f24?auto=format&fit=crop&w=800&q=80',
-    emoji: '☕',
     accent: '#f97316',
     services: ['Social Media', 'Google Ads', 'Branding'],
     quickMetrics: [
@@ -43,7 +42,6 @@ export const caseStudies = [
     restaurant: 'TART Bengaluru',
     category: 'Boulangerie & Patisserie',
     image: 'https://images.unsplash.com/photo-1517433670267-08bbd4be890f?auto=format&fit=crop&w=800&q=80',
-    emoji: '🥐',
     accent: '#a855f7',
     services: ['Influencer Marketing', 'Meta Ads'],
     quickMetrics: [
@@ -82,7 +80,6 @@ export const caseStudies = [
     restaurant: 'Vanamo',
     category: 'Global Eats & Caffeinary',
     image: 'https://images.unsplash.com/photo-1497935586351-b67a49e012bf?auto=format&fit=crop&w=800&q=80',
-    emoji: '🌿',
     accent: '#06b6d4',
     services: ['Platform Optimisation', 'Menu Design'],
     quickMetrics: [
@@ -121,7 +118,6 @@ export const caseStudies = [
     restaurant: 'Big Bean Cafe',
     category: 'Premium Coffee Shop',
     image: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?auto=format&fit=crop&w=800&q=80',
-    emoji: '☕',
     accent: '#10b981',
     services: ['Google Ads', 'Zomato Optimisation', 'CRM'],
     quickMetrics: [
@@ -158,9 +154,8 @@ export const caseStudies = [
   {
     id: 'illusion',
     restaurant: 'The Illusion Cafe',
-    category: 'Boutique Cafe · Rajajinagar',
+    category: 'Boutique Cafe',
     image: 'https://images.unsplash.com/photo-1559925393-8be0ec4767c8?auto=format&fit=crop&w=800&q=80',
-    emoji: '✨',
     accent: '#ec4899',
     services: ['Social Media', 'WhatsApp CRM'],
     quickMetrics: [

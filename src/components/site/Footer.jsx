@@ -44,7 +44,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <p className="mt-12 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[15px] text-[#d7c9c4]">
+        <p className="mt-12 pb-16 flex flex-wrap justify-between gap-x-8 gap-y-1 text-[15px] text-[#d7c9c4]">
           <span>© {new Date().getFullYear()} DineVibe Studio</span>
           <span>Working with restaurants across India</span>
         </p>

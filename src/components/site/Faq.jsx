@@ -2,84 +2,116 @@
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Dumpling from './Dumpling'
-import { faqs } from '@/data/site'
+import Icon from './Icon'
+import { CityShow, CostShow, ResultsShow, StartShow, ToolsShow } from './demos/FaqShow'
+import { contact, faqs } from '@/data/site'
 
-function Item({ q, a, open, onToggle, id }) {
-  const bodyRef = useRef(null)
+gsap.registerPlugin(ScrollTrigger)
+
+const shows = { results: ResultsShow, cost: CostShow, start: StartShow, city: CityShow, tools: ToolsShow }
+
+/**
+ * Questions on the right, the answer on the left with something to try. On phones each
+ * answer opens under its question instead.
+ */
+export default function Faq() {
+  const [at, setAt] = useState(0)
+  const [ask, setAsk] = useState('')
+  const rootRef = useRef(null)
+  const f = faqs[at]
+  const Show = shows[f.id]
+
+  const choose = (i, e) => {
+    setAt(i)
+    // On phones the answer above closes, which can carry the tapped question off screen.
+    if (e && !window.matchMedia('(min-width: 1024px)').matches) {
+      const el = e.currentTarget
+      setTimeout(() => {
+        const top = el.getBoundingClientRect().top
+        if (top >= 84) return
+        if (window.__lenis) window.__lenis.scrollTo(window.scrollY + top - 96, { duration: 0.5 })
+        else window.scrollBy(0, top - 96)
+      }, 380)
+    }
+  }
 
   useEffect(() => {
-    const el = bodyRef.current
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    gsap.to(el, {
-      height: open ? 'auto' : 0,
-      opacity: open ? 1 : 0,
-      duration: reduce ? 0 : open ? 0.55 : 0.35,
-      ease: open ? 'elastic.out(1, 0.75)' : 'power2.in',
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      const tl = gsap.timeline({ scrollTrigger: { trigger: '.faq-grid', start: 'top 78%' } })
+      tl.from('.faq-in', { x: 50, opacity: 0, duration: 0.6, stagger: 0.07, ease: 'power3.out', clearProps: 'transform,opacity' })
+      tl.from('.faq-card', { y: 60, opacity: 0, duration: 0.8, ease: 'power3.out', clearProps: 'transform,opacity' }, 0)
+      tl.from('.faq-buddy', { y: 90, opacity: 0, duration: 0.9, ease: 'back.out(1.8)', clearProps: 'transform,opacity' }, 0.4)
     })
-  }, [open])
+    return () => mm.revert()
+  }, [])
 
   return (
-    <li className="glass rounded-3xl">
-      <h3>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-expanded={open}
-          aria-controls={`${id}-body`}
-          className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-display text-lg font-bold sm:text-xl"
-        >
-          {q}
-          <span
-            className="grid h-9 w-9 flex-none place-items-center rounded-full bg-[#4a1f00] text-white transition-transform duration-300"
-            style={{ transform: open ? 'rotate(45deg)' : 'none' }}
-            aria-hidden="true"
-          >
-            +
-          </span>
-        </button>
-      </h3>
-      <div id={`${id}-body`} ref={bodyRef} className="overflow-hidden" style={{ height: 0, opacity: 0 }}>
-        <p className="px-6 pb-6 text-[16px] leading-relaxed">{a}</p>
-      </div>
-    </li>
-  )
-}
+    <section id="faq" ref={rootRef} data-bg="#ffd8b5" className="overflow-x-clip px-5 py-24 text-[#2b1a14] sm:py-28" aria-labelledby="faq-title">
+      <div className="mx-auto max-w-[1360px] xl:px-6">
+        <div className="flex flex-col justify-between gap-x-10 gap-y-4 lg:flex-row lg:items-end">
+          <h2 id="faq-title" className="max-w-3xl text-[clamp(2.4rem,4.1vw,3.4rem)] font-extrabold leading-[1.02]">Questions restaurants ask us.</h2>
+          <p className="max-w-sm flex-none text-lg">Choose a question to see the answer, or send us your own.</p>
+        </div>
 
-export default function Faq() {
-  const [open, setOpen] = useState(0)
-
-  return (
-    <section id="faq" data-bg="#ffb57a" className="px-5 py-28 text-[#4a1f00]" aria-labelledby="faq-title">
-      <div className="mx-auto grid max-w-6xl items-start gap-12 md:grid-cols-2">
-        <div className="md:sticky md:top-32">
-          <h2 id="faq-title" className="text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
-            Fair questions.
-          </h2>
-          <div className="relative mt-6 flex h-[300px] items-center justify-center">
-            <div className="watermark absolute left-0 text-[clamp(6rem,11vw,9rem)]" aria-hidden="true">
-              Hmm
-            </div>
-            <div
-              className="relative transition-transform duration-500"
-              style={{ transform: `rotate(${open === null ? 0 : open % 2 ? 8 : -8}deg)` }}
-            >
-              <Dumpling size={210} color="#ff7a1a" form="question" look />
+        <div className="faq-grid mt-10 grid gap-6 lg:mt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:gap-16">
+          <div className="faq-card relative hidden lg:block">
+            <div className="faq-buddy pointer-events-none absolute -top-[84px] left-9"><Dumpling size={112} color="#ff7a1a" form="question" look mood={at % 2 ? 'shrug' : 'idle'} /></div>
+            <div className="own-dark relative flex h-[570px] flex-col rounded-[32px] p-7 xl:h-[520px] text-white" aria-live="polite">
+              <div key={f.id} className="play-in flex min-h-0 flex-1 flex-col">
+                <h3 className="text-[1.7rem] font-extrabold leading-tight">{f.q}</h3>
+                <p className="mt-2.5 text-[17px] leading-snug text-white/90">{f.a}</p>
+                <div className="mt-5 min-h-0 flex-1"><Show /></div>
+              </div>
             </div>
           </div>
+
+          <div className="flex min-w-0 flex-col justify-between gap-5">
+            <ul className="flex flex-col gap-2.5">
+              {faqs.map((x, i) => {
+                const Inline = shows[x.id]
+                const open = i === at
+                return (
+                  <li key={x.id} className="faq-in">
+                    <button
+                      type="button"
+                      aria-expanded={open}
+                      onClick={(e) => choose(i, e)}
+                      onPointerEnter={(e) => e.pointerType === 'mouse' && window.matchMedia('(min-width: 1024px)').matches && choose(i)}
+                      className={`faq-row flex min-h-[62px] w-full items-center gap-4 rounded-[22px] px-5 text-left font-display text-[1.15rem] font-bold leading-tight ${open ? 'own-jelly is-on text-white' : 'bg-white/75'}`}
+                    >
+                      <span className="flex-1 py-3">{x.q}</span>
+                      <span className={`faq-arrow grid h-9 w-9 flex-none place-items-center rounded-full ${open ? 'bg-white/20' : 'bg-[#2b1a14]/8'}`}><Icon name="down" size={19} /></span>
+                    </button>
+                    <div className={`faq-fold grid lg:hidden ${open ? 'is-open' : ''}`} inert={!open}>
+                      <div className="min-h-0 overflow-hidden">
+                        <p className="px-2 pt-4 text-[17px] leading-snug">{x.a}</p>
+                        <div className="mt-4 grid min-h-[320px] grid-cols-[minmax(0,1fr)] pb-3"><Inline /></div>
+                      </div>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <form
+              className="faq-in rounded-[26px] bg-white p-4 shadow-[0_14px_34px_rgb(43_26_20/0.1)] sm:p-5"
+              onSubmit={(e) => {
+                e.preventDefault()
+                const q = ask.trim()
+                window.open(q ? `${contact.whatsapp}?text=${encodeURIComponent(q)}` : contact.whatsapp, '_blank', 'noopener,noreferrer')
+              }}
+            >
+              <label htmlFor="faq-ask" className="font-display text-[1.15rem] font-extrabold">Something else on your mind?</label>
+              <div className="mt-3 flex gap-2.5 max-sm:flex-col lg:max-xl:flex-col">
+                <input id="faq-ask" value={ask} onChange={(e) => setAsk(e.target.value)} maxLength={300} placeholder="Type your question" className="h-12 min-w-0 flex-1 rounded-full border-[1.5px] border-[#2b1a14]/25 bg-white px-5 text-[16px] outline-none placeholder:text-[#6b5a50] focus:border-[#c8321f] max-sm:flex-none lg:max-xl:flex-none" />
+                <button type="submit" className="nav-cta flex h-12 flex-none items-center justify-center gap-2 rounded-full px-5 font-display text-[16px] font-extrabold text-white">Ask on WhatsApp<Icon name="arrow" size={17} /></button>
+              </div>
+            </form>
+          </div>
         </div>
-        <ul className="flex flex-col gap-3">
-          {faqs.map((f, i) => (
-            <Item
-              key={f.q}
-              id={`faq-${i}`}
-              q={f.q}
-              a={f.a}
-              open={open === i}
-              onToggle={() => setOpen((cur) => (cur === i ? null : i))}
-            />
-          ))}
-        </ul>
       </div>
     </section>
   )

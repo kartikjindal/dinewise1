@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { Shop } from './Icons'
 import { stats } from '@/data/site'
 
 gsap.registerPlugin(ScrollTrigger)
@@ -14,7 +15,7 @@ const range = (n) => Array.from({ length: n }, (_, i) => i)
 const toys = [
   <div key="shops" className="grid grid-cols-5 gap-2" aria-hidden="true">
     {range(15).map((i) => (
-      <span key={i} className="num-shop grid aspect-square place-items-center rounded-2xl bg-white/45 text-2xl sm:text-3xl">{['☕', '🍕', '🥐', '🍜', '🍰'][i % 5]}</span>
+      <span key={i} className="num-shop grid aspect-square place-items-center rounded-2xl bg-white/45"><svg viewBox="-20 -32 40 36" className="w-[62%]"><Shop color={['#c8321f', '#2f80ff', '#3fb950', '#8f5cff', '#f08a00'][i % 5]} /></svg></span>
     ))}
   </div>,
   <div key="dots">
@@ -65,7 +66,7 @@ export default function Numbers() {
   }, [])
 
   return (
-    <section ref={rootRef} data-bg="#2b1a14" className="overflow-x-clip px-5 py-28 text-white" aria-labelledby="numbers-title">
+    <section ref={rootRef} data-bg="#dbeaff" className="overflow-x-clip px-5 py-28 text-[#0f2f5f]" aria-labelledby="numbers-title">
       <div className="mx-auto max-w-6xl">
         <h2 id="numbers-title" className="max-w-2xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
           We don’t guess. We measure.

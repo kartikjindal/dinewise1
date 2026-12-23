@@ -31,6 +31,7 @@ export default function DayTimeline() {
     root.dataset.bg = b.bg
     const r = root.getBoundingClientRect()
     if (r.top < window.innerHeight * 0.55 && r.bottom > window.innerHeight * 0.55) {
+      document.body.style.setProperty('--page', b.bg)
       gsap.to(document.body, { backgroundColor: b.bg, duration: 0.5, overwrite: true })
     }
   }, [b.bg])

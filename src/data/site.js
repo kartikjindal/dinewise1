@@ -18,7 +18,7 @@ export const services = [
     bg: '#ffd166',
     badge: 'Most popular',
     role: 'ads team',
-    text: 'runs Google and Meta campaigns with hyper-local targeting, competitor ambush and constant A/B tests, to fill tables and delivery bags.',
+    text: 'Google and Meta campaigns with local targeting and continuous A/B testing, to grow both dine-in and delivery.',
   },
   {
     id: 'social',
@@ -27,7 +27,7 @@ export const services = [
     form: 'phone',
     bg: '#ffc2d4',
     role: 'social team',
-    text: 'plans, shoots and posts your Instagram, Facebook and Reels, and looks after the comments and DMs.',
+    text: 'We plan, shoot and publish your Instagram, Facebook and Reels, and manage comments and messages.',
   },
   {
     id: 'influencers',
@@ -37,7 +37,7 @@ export const services = [
     bg: '#ffcf5c',
     badge: 'High ROI',
     role: 'influencer manager',
-    text: 'finds food creators whose followers match your diners, briefs them and runs the whole campaign.',
+    text: 'We select food creators whose followers match your guests, brief them and manage the full campaign.',
   },
   {
     id: 'crm',
@@ -46,7 +46,7 @@ export const services = [
     form: 'chat',
     bg: '#a9d4ff',
     role: 'WhatsApp CRM',
-    text: 'turns one-time visitors into regulars with automated WhatsApp flows, loyalty and win-back offers, on HubSpot and Klaviyo.',
+    text: 'Automated WhatsApp messages, loyalty and win-back offers that turn first-time visitors into regulars, on HubSpot and Klaviyo.',
   },
   {
     id: 'platforms',
@@ -56,7 +56,7 @@ export const services = [
     bg: '#c6efa8',
     badge: 'Quick win',
     role: 'delivery-app manager',
-    text: 'fixes your menu photos, descriptions, tags and ad placements on both apps, so you rank higher and convert better.',
+    text: 'Better photos, descriptions, tags and ad placements on both apps, to improve your ranking and conversion.',
   },
   {
     id: 'branding',
@@ -65,7 +65,7 @@ export const services = [
     form: 'menu',
     bg: '#e3d3ff',
     role: 'brand designer',
-    text: 'redesigns your menu, digital assets and brand guidelines, so the restaurant looks as good as it tastes.',
+    text: 'Menu design, digital assets and brand guidelines that present your restaurant consistently everywhere.',
   },
 ]
 
@@ -163,24 +163,29 @@ export const reviews = [
 
 export const faqs = [
   {
+    id: 'results',
     q: 'How soon will I see results?',
     a: 'Our case studies ran for six months, with the biggest gains towards the end. Delivery-app work tends to move first: Vanamo’s orders climbed within 60 days.',
   },
   {
+    id: 'cost',
     q: 'What does it cost?',
     a: 'It depends on your goals and which services you need. We put a plan and pricing together with you on a call, after a free audit.',
   },
   {
+    id: 'start',
     q: 'Can I start with just one service?',
-    a: 'Yes. Pick the channel that hurts most today, whether that’s billing, your own app, ads or WhatsApp, and add more when you’re ready.',
+    a: 'Yes. Begin with whatever you need most, whether that’s billing, your own app, ads or WhatsApp, and add more when you’re ready.',
   },
   {
+    id: 'city',
     q: 'Do you work with restaurants in my city?',
     a: 'Yes. We work with restaurants across India, wherever you are.',
   },
   {
+    id: 'tools',
     q: 'Which platforms do you use?',
-    a: 'For marketing: Google Ads, Meta Ads, Zomato, Swiggy, HubSpot, WhatsApp, Klaviyo and GA4, joined up into one plan.',
+    a: 'For marketing: Google Ads, Meta Ads, Zomato, Swiggy, HubSpot, WhatsApp, Klaviyo and GA4, all managed in one plan.',
   },
 ]
 
@@ -197,4 +202,13 @@ export const nav = [
   { id: 'work', label: 'Work' },
   { id: 'steps', label: 'How we work' },
   { id: 'faq', label: 'Questions' },
+]
+
+// One result per client, shown under the hero. `id` matches caseStudies.js.
+export const proof = [
+  { id: 'paperandpie', client: 'Paper & Pie', metric: 'orders a month', before: '1,250', after: '2,850' },
+  { id: 'tart', client: 'TART Bengaluru', metric: 'pre-orders a week', before: '45', after: '280' },
+  { id: 'vanamo', client: 'Vanamo', metric: 'delivery orders a month', before: '450', after: '1,150' },
+  { id: 'bigbean', client: 'Big Bean Cafe', metric: 'local visits from Google', before: '850', after: '2,400' },
+  { id: 'illusion', client: 'The Illusion Cafe', metric: 'return visitors', before: '12%', after: '35%' },
 ]
