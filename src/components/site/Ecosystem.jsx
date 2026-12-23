@@ -70,6 +70,13 @@ export default function Ecosystem() {
     return () => mm.revert()
   }, [])
 
+  // Footer links open a service directly.
+  useEffect(() => {
+    const onService = (e) => setActive(e.detail)
+    window.addEventListener('dv:service', onService)
+    return () => window.removeEventListener('dv:service', onService)
+  }, [])
+
   const vars = {
     '--c': p.color,
     '--c-ink': `color-mix(in srgb, ${p.color}, #1c0a08 55%)`,

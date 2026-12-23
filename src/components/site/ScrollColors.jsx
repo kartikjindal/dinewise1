@@ -22,6 +22,8 @@ export default function ScrollColors() {
         refreshPriority: -1,
         onToggle: (self) => {
           if (!self.isActive) return
+          // Doodles are white: turn them right down on the one dark section.
+          document.body.classList.toggle('on-dark', el.dataset.bg === '#2b1a14')
           gsap.to(document.body, {
             backgroundColor: el.dataset.bg,
             duration: reduce ? 0 : 0.7,

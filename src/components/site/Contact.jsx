@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Dumpling from './Dumpling'
-import { contact, nav } from '@/data/site'
+import { contact } from '@/data/site'
 import { openPlanner } from '@/lib/plan'
 
 const empty = { name: '', email: '', restaurant: '', message: '' }
@@ -76,7 +76,7 @@ export default function Contact() {
     'w-full rounded-2xl bg-white/10 px-4 py-3.5 text-white outline-none ring-1 ring-white/20 placeholder:text-[#ffb8ab] focus:ring-2 focus:ring-white'
 
   return (
-    <section id="contact" data-bg="#ff8a7a" className="px-5 pb-10 pt-28 text-[#3d0f09]" aria-labelledby="contact-title">
+    <section id="contact" data-bg="#ff8a7a" className="px-5 py-28 text-[#3d0f09]" aria-labelledby="contact-title">
       <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
         <h2 id="contact-title" className="max-w-4xl text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold leading-[0.98]">
           Let’s get you fully booked.
@@ -167,24 +167,6 @@ export default function Contact() {
             {contact.phone}
           </a>
         </p>
-
-        <footer className="mt-24 flex w-full flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-[#3d0f09]/20 pt-7 text-left text-[15px]">
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-6 gap-y-2">
-              <li><a href="#top" className="hover:underline">Back to top</a></li>
-              {nav.map((n) => (
-                <li key={n.id}><a href={`#${n.id}`} className="hover:underline">{n.label}</a></li>
-              ))}
-              <li><a href="#contact" className="hover:underline">Contact</a></li>
-            </ul>
-          </nav>
-          <ul className="flex gap-6">
-            <li><a href={contact.instagram} target="_blank" rel="noreferrer" className="hover:underline">Instagram</a></li>
-            <li><a href={contact.linkedin} target="_blank" rel="noreferrer" className="hover:underline">LinkedIn</a></li>
-            <li><a href={contact.whatsapp} target="_blank" rel="noreferrer" className="hover:underline">WhatsApp</a></li>
-          </ul>
-          <p className="w-full text-sm sm:w-auto">© {new Date().getFullYear()} DineVibe Studio · {contact.location}</p>
-        </footer>
       </div>
     </section>
   )

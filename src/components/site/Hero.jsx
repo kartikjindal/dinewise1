@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import Dumpling from './Dumpling'
+import Stickers from './Stickers'
 import { scrollToTarget } from '@/components/SmoothScrollProvider'
 
 const wishes = ['fully booked', 'trending on Zomato', '5★ rated', 'busy on weekdays', 'full of regulars']
@@ -117,6 +118,7 @@ export default function Hero() {
           <div className="hero-wm watermark absolute text-[clamp(5rem,min(21vw,30vh),18rem)]" aria-hidden="true">
             DineVibe
           </div>
+          <Stickers />
           <button
             type="button"
             ref={mascotRef}
