@@ -60,6 +60,12 @@ export default function Work() {
     dialogRef.current?.showModal()
     window.__lenis?.stop()
   }
+  // The navbar menu opens a dashboard directly.
+  useEffect(() => {
+    const onCase = (e) => show(caseStudies.find((c) => c.id === e.detail))
+    window.addEventListener('dv:case', onCase)
+    return () => window.removeEventListener('dv:case', onCase)
+  }, [])
   const close = () => {
     dialogRef.current?.close()
   }
@@ -75,9 +81,9 @@ export default function Work() {
         <div className="mx-auto w-full max-w-6xl px-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="work-title" className="text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
-              Our cafés speak for us.
+              Results our clients can measure.
             </h2>
-            <p className="max-w-sm text-[17px]">Six-month campaigns, real numbers. Open any card to see the full growth dashboard.</p>
+            <p className="max-w-sm text-[17px]">Outcomes from six-month campaigns. Open a card to see the full growth dashboard.</p>
           </div>
         </div>
 

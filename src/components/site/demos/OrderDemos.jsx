@@ -1,14 +1,17 @@
 'use client'
 
+import { Home, Scooter, Shop } from '../Icons'
 import { useEffect, useRef, useState } from 'react'
+import Icon from '../Icon'
+import { DishPhoto, Screen } from './Screen'
 import { dishes } from '@/data/products'
 
 const rupee = (n) => `₹${Math.round(n).toLocaleString('en-IN')}`
 const btn =
-  'rounded-full bg-[var(--c-ink)] px-5 py-3 text-[15px] font-bold text-white transition-transform hover:scale-[1.03] active:scale-95 disabled:cursor-not-allowed disabled:opacity-40 disabled:hover:scale-100'
+  'rounded-xl bg-[var(--c-ink)] px-5 py-3 text-[15px] font-bold text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40'
 
-function useCart() {
-  const [cart, setCart] = useState({})
+function useCart(initial = {}) {
+  const [cart, setCart] = useState(initial)
   const change = (id, by) => setCart((c) => ({ ...c, [id]: Math.max(0, (c[id] || 0) + by) }))
   const lines = dishes.filter((d) => cart[d.id]).map((d) => ({ id: d.id, name: d.name, price: d.price, qty: cart[d.id] }))
   const total = lines.reduce((s, l) => s + l.qty * l.price, 0)
@@ -27,62 +30,98 @@ function Handoff({ text, action, onClick }) {
   )
 }
 
+const types = ['All', ...new Set(dishes.map((d) => d.type))]
+const stepper = 'grid h-7 w-7 flex-none place-items-center rounded-lg border border-[#2b1a14]/15 bg-white text-base font-bold leading-none transition-colors hover:bg-[var(--c-soft)]'
+
 export function PosDemo({ place, goTo }) {
-  const { cart, change, lines, total, clear } = useCart()
+  // Opens with a bill in progress, the way a till looks during service.
+  const { cart, change, lines, total, clear } = useCart({ pizza: 1, coffee: 2 })
   const [sent, setSent] = useState(null)
+  const [type, setType] = useState('All')
+  const [pay, setPay] = useState('UPI')
+  const count = lines.reduce((s, l) => s + l.qty, 0)
+  const add = (id) => {
+    setSent(null)
+    change(id, 1)
+  }
   const send = () => {
     setSent(place(lines, 'Counter'))
     clear()
   }
   return (
-    <div className="grid h-full grid-cols-[1.25fr_1fr] gap-3">
-      <div className="grid grid-cols-2 content-start gap-2 sm:grid-cols-3">
-        {dishes.map((d) => (
-          <button
-            key={d.id}
-            type="button"
-            onClick={() => {
-              setSent(null)
-              change(d.id, 1)
-            }}
-            aria-label={`Add ${d.name}, ${rupee(d.price)}`}
-            className={`relative flex min-h-[104px] flex-col items-start justify-between rounded-2xl p-3 text-left text-sm font-semibold leading-tight transition active:scale-95 ${
-              cart[d.id] ? 'bg-[var(--c-soft)] ring-2 ring-[var(--c)]' : 'bg-[#f6f0ea] hover:bg-[var(--c-soft)]'
-            }`}
-          >
-            <span className="text-2xl" aria-hidden="true">{d.emoji}</span>
-            {d.name}
-            <span className="font-normal">{rupee(d.price)}</span>
-            {cart[d.id] > 0 && (
-              <span key={cart[d.id]} className="demo-pop absolute right-2 top-2 grid h-6 min-w-6 place-items-center rounded-full bg-[var(--c-ink)] px-1 text-xs text-white">
-                {cart[d.id]}
-              </span>
-            )}
+    <Screen title="Billing" meta="Table 12, 2 guests" className="">
+      <div className="grid min-h-0 flex-1 grid-cols-2 grid-rows-1 sm:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
+        <div className="flex min-h-0 min-w-0 flex-col gap-2.5 p-3">
+          <div className="flex flex-none overflow-x-auto [scrollbar-width:none]" role="group" aria-label="Menu category">
+            {types.map((t) => (
+              <button key={t} type="button" aria-pressed={type === t} onClick={() => setType(t)} className={`h-8 flex-none rounded-lg px-[7px] text-[13px] font-semibold transition-colors ${type === t ? 'bg-[var(--c-ink)] text-white' : 'hover:bg-[var(--c-soft)]'}`}>
+                {t}
+              </button>
+            ))}
+          </div>
+          <div className="grid min-h-0 flex-1 gap-2 max-sm:auto-rows-[104px] max-sm:overflow-y-auto sm:grid-cols-2 sm:grid-rows-3" data-lenis-prevent>
+            {dishes.filter((d) => type === 'All' || d.type === type).map((d) => (
+              <button
+                key={d.id}
+                type="button"
+                onClick={() => add(d.id)}
+                aria-label={`Add ${d.name}, ${rupee(d.price)}`}
+                className={`relative flex min-h-0 flex-col overflow-hidden rounded-xl border bg-white text-left transition active:scale-[0.97] ${cart[d.id] ? 'border-[var(--c-ink)] shadow-[0_0_0_1px_var(--c-ink)]' : 'border-[#2b1a14]/12 hover:border-[var(--c-ink)]'}`}
+              >
+                <DishPhoto id={d.photo} className={`min-h-0 w-full flex-1 ${d.id === 'cake' ? 'object-bottom' : ''}`} />
+                <span className="block flex-none px-2 py-1.5 text-[13px] leading-tight">
+                  <span className="block truncate font-bold">{d.name}</span>
+                  <span className="mt-0.5 block tabular-nums text-[#6b4a40]">{rupee(d.price)}</span>
+                </span>
+                {cart[d.id] > 0 && (
+                  <span key={cart[d.id]} className="demo-pop absolute right-1.5 top-1.5 grid h-6 min-w-6 place-items-center rounded-lg bg-[var(--c-ink)] px-1 text-xs font-bold text-white">
+                    {cart[d.id]}
+                  </span>
+                )}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex min-h-0 min-w-0 flex-col border-l border-[#2b1a14]/12 bg-white p-3 text-[13px]">
+          <p className="flex items-baseline justify-between border-b border-[#2b1a14]/12 pb-2"><strong className="text-[15px]">Bill</strong><span className="text-[#6b4a40]">{count} {count === 1 ? 'item' : 'items'}</span></p>
+          {sent ? (
+            <div role="status" className="demo-pop flex flex-1 flex-col items-center justify-center gap-2 text-center">
+              <span className="grid h-11 w-11 place-items-center rounded-full bg-[#1f7a4d] text-white"><Icon name="check" size={22} /></span>
+              <p className="text-[15px] font-bold leading-snug">Order #{sent} sent to the kitchen</p>
+              <button type="button" onClick={() => goTo('kitchen')} className="py-1 text-[14px] font-semibold underline underline-offset-4 hover:no-underline">Open the kitchen screen</button>
+            </div>
+          ) : (
+            <ul className="min-h-0 flex-1 divide-y divide-[#2b1a14]/8 overflow-y-auto" data-lenis-prevent>
+              {lines.length === 0 && <li className="py-3 text-[#6b4a40]">Select a dish to add it to the bill.</li>}
+              {lines.map((l) => (
+                <li key={l.id} className="py-2">
+                  <p className="flex justify-between gap-2 font-semibold"><span className="truncate">{l.name}</span><span className="tabular-nums">{rupee(l.qty * l.price)}</span></p>
+                  <div className="mt-1 flex items-center gap-2">
+                    <button type="button" onClick={() => change(l.id, -1)} aria-label={`Remove one ${l.name}`} className={stepper}>−</button>
+                    <span className="min-w-4 text-center font-semibold tabular-nums">{l.qty}</span>
+                    <button type="button" onClick={() => add(l.id)} aria-label={`Add one ${l.name}`} className={stepper}>+</button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+          <dl className="space-y-0.5 border-t border-[#2b1a14]/12 pt-2 tabular-nums">
+            <div className="flex justify-between text-[#6b4a40]"><dt>Subtotal</dt><dd>{rupee(total)}</dd></div>
+            <div className="flex justify-between text-[#6b4a40]"><dt>GST 5%</dt><dd>{rupee(total * 0.05)}</dd></div>
+            <div className="flex justify-between pt-0.5 text-[17px] font-extrabold"><dt>Total</dt><dd aria-live="polite">{rupee(total * 1.05)}</dd></div>
+          </dl>
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-[#f3ebe4] p-1" role="group" aria-label="Payment method">
+            {['UPI', 'Card', 'Cash'].map((m) => (
+              <button key={m} type="button" aria-pressed={pay === m} onClick={() => setPay(m)} className={`h-7 rounded-lg font-semibold transition-colors ${pay === m ? 'bg-white shadow-[0_1px_3px_rgb(43_26_20/0.2)]' : 'text-[#6b4a40]'}`}>{m}</button>
+            ))}
+          </div>
+          <button type="button" onClick={send} disabled={!lines.length} className="mt-2 h-11 flex-none rounded-xl bg-[var(--c-ink)] text-[14px] font-bold text-white transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40">
+            Send to kitchen
           </button>
-        ))}
+        </div>
       </div>
-      <div className="flex min-h-0 flex-col rounded-2xl bg-[#2b1a14] p-4 text-sm text-white">
-        <p className="font-bold">Table 12</p>
-        <ul className="mt-3 flex-1 space-y-1 overflow-y-auto" data-lenis-prevent>
-          {lines.length === 0 && !sent && <li className="text-white/75">Tap a dish to start the bill.</li>}
-          {sent && <li><Handoff text={`Order #${sent} sent.`} action="See the kitchen" onClick={() => goTo('kitchen')} /></li>}
-          {lines.map((l) => (
-            <li key={l.id} className="demo-pop flex items-center justify-between gap-2">
-              <button type="button" onClick={() => change(l.id, -1)} aria-label={`Remove one ${l.name}`} className="grid h-8 w-8 flex-none place-items-center rounded-full bg-white/10 hover:bg-white/25">−</button>
-              <span className="flex-1">{l.qty} × {l.name}</span>
-              <span>{rupee(l.qty * l.price)}</span>
-            </li>
-          ))}
-        </ul>
-        <dl className="mt-2 border-t border-white/20 pt-2">
-          <div className="flex justify-between text-white/75"><dt>GST 5%</dt><dd>{rupee(total * 0.05)}</dd></div>
-          <div className="flex justify-between text-lg font-extrabold"><dt>Total</dt><dd aria-live="polite">{rupee(total * 1.05)}</dd></div>
-        </dl>
-        <button type="button" onClick={send} disabled={!lines.length} className="mt-3 rounded-full bg-white px-3 py-3 font-bold text-[#2b1a14] transition-transform active:scale-95 disabled:cursor-not-allowed disabled:opacity-40">
-          Send to kitchen
-        </button>
-      </div>
-    </div>
+    </Screen>
   )
 }
 
@@ -91,24 +130,21 @@ export function KitchenDemo({ orders, advance, goTo }) {
   const cooking = orders.filter((o) => o.status === 'cooking')
   const ready = orders.filter((o) => o.status === 'ready').length
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex min-h-9 flex-wrap items-center justify-between gap-2 text-[15px] font-semibold">
-        <span>{cooking.length} cooking · {ready} ready</span>
-        {ready > 0 && <Handoff text="" action="Hand it to a rider" onClick={() => goTo('riders')} />}
-      </div>
+    <Screen title="Kitchen display" meta={`${cooking.length} cooking, ${ready} ready`}>
+      {ready > 0 && <Handoff text={`${ready} ready for delivery.`} action="Assign a rider" onClick={() => goTo('riders')} />}
       {cooking.length === 0 ? (
         <div className="grid flex-1 place-content-center justify-items-center gap-4 text-center">
-          <p className="max-w-xs text-lg">The kitchen is clear. Send it something to cook.</p>
-          <button type="button" onClick={() => goTo('pos')} className={btn}>Bill a table</button>
+          <p className="max-w-xs text-lg">All orders are complete. Send a new one from billing.</p>
+          <button type="button" onClick={() => goTo('pos')} className={btn}>Open billing</button>
         </div>
       ) : (
-        <ul className="mt-2 grid flex-1 auto-rows-max gap-3 overflow-y-auto sm:grid-cols-2" data-lenis-prevent>
+        <ul className="grid min-h-0 flex-1 auto-rows-max gap-3 overflow-y-auto sm:grid-cols-2" data-lenis-prevent>
           {cooking.map((o) => {
             const done = o.items.every((it) => ticks[`${o.id}-${it.name}`])
             return (
-              <li key={o.id} className="demo-pop flex flex-col rounded-2xl bg-[#f6f0ea] p-4">
-                <p className="flex justify-between font-bold"><span>#{o.id}</span><span className="font-medium">{o.source}</span></p>
-                <ul className="my-2 flex-1">
+              <li key={o.id} className="demo-pop flex flex-col overflow-hidden rounded-2xl border border-[#2b1a14]/12 bg-white">
+                <p className="flex justify-between bg-[var(--c-soft)] px-4 py-2.5 text-[15px] font-bold"><span>Order #{o.id}</span><span className="font-medium">{o.source}</span></p>
+                <ul className="flex-1 px-4 py-2">
                   {o.items.map((it) => {
                     const key = `${o.id}-${it.name}`
                     return (
@@ -121,15 +157,15 @@ export function KitchenDemo({ orders, advance, goTo }) {
                     )
                   })}
                 </ul>
-                <button type="button" disabled={!done} onClick={() => advance(o.id, 'ready')} className={btn}>
-                  {done ? 'Mark ready' : 'Tick the dishes'}
+                <button type="button" disabled={!done} onClick={() => advance(o.id, 'ready')} className={`${btn} m-3 mt-0`}>
+                  Mark ready
                 </button>
               </li>
             )
           })}
         </ul>
       )}
-    </div>
+    </Screen>
   )
 }
 
@@ -149,7 +185,7 @@ export function AppDemo({ orders, place, goTo }) {
     <div className="mx-auto flex h-full w-full max-w-[300px] flex-col overflow-hidden rounded-[36px] border-[7px] border-[#2b1a14] bg-white">
       <div className="bg-[var(--c)] px-5 pb-4 pt-5 text-[#2b0713]">
         <p className="text-sm font-semibold">Your Restaurant</p>
-        <p className="font-display text-xl font-extrabold leading-tight">{order ? `Order #${order.id}` : 'What are you craving?'}</p>
+        <p className="font-display text-xl font-extrabold leading-tight">{order ? `Order #${order.id}` : 'Order from our menu'}</p>
       </div>
       {order ? (
         <div className="flex flex-1 flex-col p-5">
@@ -161,8 +197,8 @@ export function AppDemo({ orders, place, goTo }) {
               </li>
             ))}
           </ol>
-          {order.status === 'cooking' && <button type="button" className={btn} onClick={() => goTo('kitchen')}>Go and cook it</button>}
-          {order.status === 'ready' && <button type="button" className={btn} onClick={() => goTo('riders')}>Go and deliver it</button>}
+          {order.status === 'cooking' && <button type="button" className={btn} onClick={() => goTo('kitchen')}>Open the kitchen screen</button>}
+          {order.status === 'ready' && <button type="button" className={btn} onClick={() => goTo('riders')}>Open the rider app</button>}
           {order.status === 'done' && <button type="button" className={btn} onClick={() => setMine(null)}>Order again</button>}
         </div>
       ) : (
@@ -170,9 +206,9 @@ export function AppDemo({ orders, place, goTo }) {
           <ul className="flex-1 overflow-y-auto px-3" data-lenis-prevent>
             {dishes.map((d) => (
               <li key={d.id} className="flex items-center gap-3 border-b border-[#f0e8e1] py-2 text-sm">
-                <span className="text-2xl" aria-hidden="true">{d.emoji}</span>
+                <DishPhoto id={d.photo} size={120} className="h-11 w-11 flex-none rounded-xl" />
                 <span className="flex-1 font-semibold leading-tight">{d.name}<br /><span className="font-normal">{rupee(d.price)}</span></span>
-                <button type="button" onClick={() => change(d.id, 1)} aria-label={`Add ${d.name}`} className="min-h-9 min-w-14 rounded-full bg-[var(--c-soft)] px-3 font-bold transition active:scale-90">
+                <button type="button" onClick={() => change(d.id, 1)} aria-label={`Add ${d.name}`} className="min-h-9 min-w-14 rounded-xl bg-[var(--c-soft)] px-3 font-bold transition active:scale-90">
                   {cart[d.id] ? `× ${cart[d.id]}` : 'Add'}
                 </button>
               </li>
@@ -188,7 +224,7 @@ export function AppDemo({ orders, place, goTo }) {
                 clear()
               }}
             >
-              {count ? `Order ${count} · ${rupee(total)}` : 'Add something tasty'}
+              {count ? `Order ${count} for ${rupee(total)}` : 'Add a dish to order'}
             </button>
           </div>
         </>
@@ -205,7 +241,7 @@ const calls = [
       ['guest', 'Hi, two paneer pizzas and one cold coffee, please.'],
       ['ai', 'Got it. Same address as last time?'],
       ['guest', 'Yes, same one.'],
-      ['ai', 'Done! It’s going to the kitchen now.'],
+      ['ai', 'Thank you. Your order is with the kitchen now.'],
     ],
   },
   {
@@ -251,18 +287,18 @@ export function CallsDemo({ place, goTo }) {
   }
   const live = call && shown < call.talk.length
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex items-center gap-3 rounded-2xl bg-[#2b1a14] px-5 py-3.5 text-white">
+    <Screen title="AI phone agent" meta={!call ? 'Ready' : live ? 'On a call' : 'Call ended'}>
+      <div className="flex items-center gap-3 rounded-2xl border border-[#2b1a14]/12 bg-white px-4 py-3">
         <span className="flex h-6 items-center gap-1" aria-hidden="true">
           {[0, 1, 2, 3, 4].map((i) => (
             <span key={i} className={`h-full w-1 rounded-full bg-[var(--c)] ${live ? 'voice-bar' : 'scale-y-[0.25]'}`} style={{ animationDelay: `${i * 0.12}s` }} />
           ))}
         </span>
-        <p className="font-semibold">{!call ? 'Phone’s ringing. Who is it?' : live ? 'On a call' : 'Call finished'}</p>
+        <p className="text-[15px] font-semibold">{!call ? 'Choose a caller below to hear a sample call.' : live ? 'The agent is speaking with a guest.' : 'The call is complete.'}</p>
       </div>
       <ul className="flex flex-1 flex-col justify-end gap-2 overflow-y-auto py-3" aria-live="polite" data-lenis-prevent>
         {call?.talk.slice(0, shown).map(([who, line]) => (
-          <li key={line} className={`demo-pop max-w-[82%] rounded-3xl px-4 py-2.5 text-[15px] leading-snug ${who === 'ai' ? 'self-end bg-[var(--c-ink)] text-white' : 'self-start bg-[#f6f0ea]'}`}>
+          <li key={line} className={`demo-pop max-w-[82%] rounded-3xl px-4 py-2.5 text-[15px] leading-snug ${who === 'ai' ? 'self-end bg-[var(--c-ink)] text-white' : 'self-start border border-[#2b1a14]/12 bg-white'}`}>
             <span className="sr-only">{who === 'ai' ? 'AI agent: ' : 'Guest: '}</span>
             {line}
           </li>
@@ -271,12 +307,12 @@ export function CallsDemo({ place, goTo }) {
       <div className="min-h-8">{sent && <Handoff text={`Order #${sent} taken.`} action="See the kitchen" onClick={() => goTo('kitchen')} />}</div>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Choose a caller">
         {calls.map((c) => (
-          <button key={c.label} type="button" aria-pressed={call === c} onClick={() => start(c)} className={`min-h-11 rounded-full px-4 text-[15px] font-semibold transition active:scale-95 ${call === c ? 'bg-[var(--c-ink)] text-white' : 'bg-[var(--c-soft)]'}`}>
+          <button key={c.label} type="button" aria-pressed={call === c} onClick={() => start(c)} className={`min-h-11 rounded-xl px-4 text-[14px] font-semibold transition active:scale-95 ${call === c ? 'bg-[var(--c-ink)] text-white' : 'bg-[var(--c-soft)]'}`}>
             {c.label}
           </button>
         ))}
       </div>
-    </div>
+    </Screen>
   )
 }
 
@@ -305,8 +341,8 @@ export function RidersDemo({ orders, advance, goTo }) {
     setPos(v)
   }
   return (
-    <div className="flex h-full flex-col gap-3">
-      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl bg-[#e6f4e4]">
+    <Screen title="Rider app" meta={order ? `Order #${order.id}, ${Math.max(1, Math.round(12 * (1 - t)))} min away` : 'No active order'} className="gap-2 p-4">
+      <div className="min-h-0 flex-1 overflow-hidden rounded-2xl border border-[#2b1a14]/12 bg-[#e6f4e4]">
         <svg viewBox="0 0 400 220" className="h-full w-full" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
           <g fill="#cfe8cb">
             <rect x="60" y="20" width="70" height="50" rx="10" /><rect x="170" y="30" width="60" height="40" rx="10" />
@@ -314,11 +350,11 @@ export function RidersDemo({ orders, advance, goTo }) {
           </g>
           <path d={`M${route[0]} C${route[1]} ${route[2]} ${route[3]}`} fill="none" stroke="#fff" strokeWidth="16" strokeLinecap="round" />
           <path d={`M${route[0]} C${route[1]} ${route[2]} ${route[3]}`} fill="none" stroke="var(--c-ink)" strokeWidth="4" strokeLinecap="round" pathLength="100" strokeDasharray={`${pos} 100`} opacity={pos ? 1 : 0} />
-          <text x={route[0][0]} y={route[0][1] + 10} fontSize="28" textAnchor="middle">🏪</text>
-          <text x={route[3][0]} y={route[3][1] + 8} fontSize="28" textAnchor="middle">🏠</text>
+          <g transform={`translate(${route[0][0]} ${route[0][1] + 12}) scale(1.15)`}><Shop /></g>
+          <g transform={`translate(${route[3][0]} ${route[3][1] + 12}) scale(1.15)`}><Home color="#2f80ff" /></g>
           <g transform={`translate(${along(t, 0)} ${along(t, 1)})`}>
             <circle r="19" fill="var(--c)" stroke="#fff" strokeWidth="4" />
-            <text fontSize="20" textAnchor="middle" y="7">🛵</text>
+            <g transform="translate(1 11) scale(0.4)"><Scooter color="#fff" /></g>
           </g>
         </svg>
       </div>
@@ -326,12 +362,12 @@ export function RidersDemo({ orders, advance, goTo }) {
         {last ? (
           <Handoff text={`Order #${last} delivered.`} action="See the loyalty stamp" onClick={() => goTo('loyalty')} />
         ) : order ? (
-          <p className="text-[15px] font-semibold">Order #{order.id} is ready. Drag the rider to the door.</p>
+          <p className="text-[15px] font-semibold">Order #{order.id} is ready. Drag the slider to deliver it.</p>
         ) : (
-          <Handoff text="Test ride: no order is ready yet." action="Check the kitchen" onClick={() => goTo('kitchen')} />
+          <Handoff text="No order is ready yet." action="Check the kitchen" onClick={() => goTo('kitchen')} />
         )}
       </div>
       <input type="range" min="0" max="100" value={pos} onChange={move} aria-label="Move the rider along the route" className="h-11 w-full cursor-grab accent-[var(--c-ink)] active:cursor-grabbing" />
-    </div>
+    </Screen>
   )
 }

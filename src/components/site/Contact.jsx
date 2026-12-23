@@ -16,22 +16,15 @@ export default function Contact() {
   const extraRef = useRef(null)
   const nameRef = useRef(null)
 
-  // The hero's "Get my restaurant ___" box hands its wish over to this form.
+  // The planner hands over a finished brief.
   useEffect(() => {
-    const onWish = (e) => {
-      setForm((f) => ({ ...f, message: `I want my restaurant ${e.detail}.` }))
-      setExpanded(true)
-    }
-    // The planner hands over a finished brief.
     const onBrief = (e) => {
       setForm((f) => ({ ...f, message: e.detail.message, restaurant: e.detail.restaurant || f.restaurant }))
       setStatus('idle')
       setExpanded(true)
     }
-    window.addEventListener('dv:wish', onWish)
     window.addEventListener('dv:brief', onBrief)
     return () => {
-      window.removeEventListener('dv:wish', onWish)
       window.removeEventListener('dv:brief', onBrief)
     }
   }, [])

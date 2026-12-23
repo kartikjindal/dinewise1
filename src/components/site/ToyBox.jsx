@@ -5,13 +5,13 @@ import gsap from 'gsap'
 import Dumpling from './Dumpling'
 
 const toys = [
-  { color: '#ff5a4e', size: 128 }, { icon: '🍕', bg: '#ffd166', size: 92 }, { color: '#3fb950', size: 96 },
-  { icon: '🍔', bg: '#c6efa8', size: 84 }, { icon: '☕', bg: '#ffe1ec', size: 74 }, { color: '#2f80ff', size: 112 },
-  { icon: '🛵', bg: '#a9d4ff', size: 88 }, { icon: '🍰', bg: '#e3d3ff', size: 78 }, { color: '#ffb703', size: 84 },
-  { icon: '📱', bg: '#fff4e0', size: 72 }, { icon: '🥟', bg: '#ffcfb8', size: 86 }, { color: '#8f5cff', size: 100 },
+  { color: '#ff5a4e', size: 128 }, { color: '#ffd166', size: 92 }, { color: '#3fb950', size: 96 },
+  { color: '#ff8a7a', size: 84 }, { color: '#a9d4ff', size: 74 }, { color: '#2f80ff', size: 112 },
+  { color: '#ff5c8a', size: 88 }, { color: '#c6efa8', size: 78 }, { color: '#ffb703', size: 84 },
+  { color: '#12a594', size: 72 }, { color: '#f7ead9', size: 86 }, { color: '#8f5cff', size: 100 },
 ]
 
-/** Dumplings and snacks that fall in, bump into each other and can be thrown. */
+/** Dumplings that fall in, bump into each other and can be thrown. */
 export default function ToyBox() {
   const boxRef = useRef(null)
   const shakeRef = useRef(null)
@@ -194,11 +194,7 @@ export default function ToyBox() {
         <p className="absolute inset-x-0 bottom-0 text-center font-display text-[min(calc((100vw_-_2.5rem)/4.15),16.8rem)] font-extrabold leading-[0.8] tracking-[-0.05em] text-[#ff8a7a]">DineVibe</p>
         {toys.map((t, i) => (
           <div key={i} data-toy className="absolute left-0 top-0 cursor-grab touch-none select-none active:cursor-grabbing" style={{ width: t.size, height: t.size, transform: 'translateY(-300px)' }}>
-            {t.icon ? (
-              <span className="grid h-full w-full place-items-center rounded-full" style={{ background: t.bg, fontSize: t.size * 0.55 }}>{t.icon}</span>
-            ) : (
-              <Dumpling size={t.size} color={t.color} className="toy-dumpling" />
-            )}
+            <Dumpling size={t.size} color={t.color} className="toy-dumpling" />
           </div>
         ))}
       </div>

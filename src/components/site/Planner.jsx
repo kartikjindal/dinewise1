@@ -85,16 +85,15 @@ export default function Planner() {
     moodTimer.current = setTimeout(() => setMood('idle'), 1200)
   }
 
-  /** The chosen answer's icon flies from its card into the restaurant. */
+  /** A drop of jelly flies from its card into the restaurant. */
   const fly = (o) => {
-    const from = dialogRef.current.querySelector(`[data-option="${o.id}"] .plan-emoji`)
+    const from = dialogRef.current.querySelector(`[data-option="${o.id}"] .plan-letter`)
     if (!from || calm()) return
     const a = from.getBoundingClientRect()
     const b = sceneRef.current.getBoundingClientRect()
     const el = document.createElement('span')
-    el.textContent = o.emoji
     el.setAttribute('aria-hidden', 'true')
-    el.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;font-size:32px;line-height:1;pointer-events:none;z-index:10`
+    el.style.cssText = `position:fixed;left:${a.left}px;top:${a.top}px;width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffd3cb,#ff5a4e 55%,#c8321f);pointer-events:none;z-index:10`
     dialogRef.current.append(el)
     gsap
       .timeline({ onComplete: () => el.remove() })
@@ -244,12 +243,11 @@ export default function Planner() {
                         onClick={() => pick(o)}
                         className={`plan-option flex min-h-16 items-center gap-4 rounded-3xl px-4 py-3.5 text-left transition active:scale-[0.98] ${on ? 'bg-[#ff8a7a]' : 'bg-white hover:bg-[#ffe3d3]'}`}
                       >
-                        <span className={`grid h-9 w-9 flex-none place-items-center rounded-full font-bold transition-colors ${on ? 'bg-[#2b1a14] text-white' : 'bg-[#f6ebe0]'}`} aria-hidden="true">{on ? '✓' : letters[i]}</span>
+                        <span className={`plan-letter grid h-9 w-9 flex-none place-items-center rounded-full font-bold transition-colors ${on ? 'bg-[#2b1a14] text-white' : 'bg-[#f6ebe0]'}`} aria-hidden="true">{on ? '✓' : letters[i]}</span>
                         <span className="flex-1">
                           <span className="block font-display text-lg font-bold leading-tight sm:text-xl">{o.name}</span>
                           {o.note && <span className="mt-1 block text-[15px] leading-snug">{o.note}</span>}
                         </span>
-                        <span className="plan-emoji flex-none text-[28px] leading-none" aria-hidden="true">{o.emoji}</span>
                       </button>
                     )
                   })}

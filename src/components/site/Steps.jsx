@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Dumpling from './Dumpling'
 import { launchSteps } from '@/data/products'
 import { openPlanner } from '@/lib/plan'
@@ -9,6 +9,14 @@ import { openPlanner } from '@/lib/plan'
 export default function Steps() {
   const [at, setAt] = useState(0)
   const s = launchSteps[at]
+
+  // The navbar menu opens a step directly.
+  useEffect(() => {
+    const onStep = (e) => setAt(e.detail)
+    window.addEventListener('dv:step', onStep)
+    return () => window.removeEventListener('dv:step', onStep)
+  }, [])
+
   const last = at === launchSteps.length - 1
   // Centre of each of the six equal columns.
   const left = ((at + 0.5) / launchSteps.length) * 100

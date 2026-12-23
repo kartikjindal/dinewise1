@@ -2,11 +2,10 @@ import Intro from '@/components/site/Intro'
 import ScrollColors from '@/components/site/ScrollColors'
 import Navbar from '@/components/site/Navbar'
 import Hero from '@/components/site/Hero'
+import Proof from '@/components/site/Proof'
 import Ecosystem from '@/components/site/Ecosystem'
-import OwnChannel from '@/components/site/OwnChannel'
 import Services from '@/components/site/Services'
 import DayTimeline from '@/components/site/DayTimeline'
-import Team from '@/components/site/Team'
 import Numbers from '@/components/site/Numbers'
 import Work from '@/components/site/Work'
 import Owner from '@/components/site/Owner'
@@ -17,6 +16,7 @@ import Contact from '@/components/site/Contact'
 import Footer from '@/components/site/Footer'
 import Doodles from '@/components/site/Doodles'
 import Planner from '@/components/site/Planner'
+import WhatsAppButton from '@/components/site/WhatsAppButton'
 
 export default function Home() {
   return (
@@ -26,11 +26,11 @@ export default function Home() {
       <Navbar />
       <main>
         <Hero />
+        <Proof />
         <Ecosystem />
-        <OwnChannel />
+        {/* Hidden for now: <OwnChannel /> from '@/components/site/OwnChannel' */}
         <Services />
         <DayTimeline />
-        <Team />
         <Numbers />
         <Work />
         <Owner />
@@ -40,6 +40,7 @@ export default function Home() {
         <Contact />
       </main>
       <Footer />
+      <WhatsAppButton />
       <Planner />
       <ScrollColors />
     </>
