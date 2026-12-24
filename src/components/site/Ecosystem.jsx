@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import Dumpling from './Dumpling'
+import JellyCore from './JellyCore'
 import Icon from './Icon'
 import { AppDemo, CallsDemo, KitchenDemo, PosDemo, RidersDemo } from './demos/OrderDemos'
 import { LoyaltyDemo, MarketingDemo, ReportsDemo, SignageDemo, SiteDemo } from './demos/BrandDemos'
+import { hints, scenes } from './demos/ServiceScenes'
 import { products } from '@/data/products'
 import { openPlanner } from '@/lib/plan'
 import { scrollToTarget } from '@/components/SmoothScrollProvider'
@@ -24,22 +25,50 @@ const TALL = 78
 const MID = TALL / 2
 const RADIUS = 38
 const angles = [23, 57, 90, 123, 157, 203, 237, 270, 303, 337]
-const spots = Object.fromEntries(
+// The angle of a slot. Slots in between, while the ring is being spun, are blended.
+const angleAt = (slot) => {
+  const at = (i) => angles[((i % 10) + 10) % 10] + 360 * Math.floor(i / 10)
+  const low = Math.floor(slot)
+  return at(low) + (at(low + 1) - at(low)) * (slot - low)
+}
+const placeAll = (turn) => Object.fromEntries(
   products.map((p, i) => {
-    const t = (angles[i] * Math.PI) / 180
+    const t = (angleAt(i + turn) * Math.PI) / 180
     return [p.id, { x: +(50 + RADIUS * Math.sin(t)).toFixed(2), y: +(MID - RADIUS * Math.cos(t)).toFixed(2) }]
   })
 )
 
 // A gentle curve between two pills, bending towards the middle of the ring.
-const curve = (from, to) => {
-  const a = spots[from]
-  const b = spots[to]
-  const bend = (m, mid) => +(m + (mid - m) * 0.4).toFixed(2)
-  return `M${a.x} ${a.y} Q${bend((a.x + b.x) / 2, 50)} ${bend((a.y + b.y) / 2, MID)} ${b.x} ${b.y}`
-}
+const bend = (a, b) => ({ x: +((a.x + b.x) / 2 * 0.6 + 50 * 0.4).toFixed(2), y: +((a.y + b.y) / 2 * 0.6 + MID * 0.4).toFixed(2) })
+const curve = (a, b) => `M${a.x} ${a.y} Q${bend(a, b).x} ${bend(a, b).y} ${b.x} ${b.y}`
 
-const tones = { red: 'bg-[#ffe0d9] text-[#a02615]', green: 'bg-[#dcf1e4] text-[#17603c]', plain: 'bg-[#f1eae4] text-[#5c4037]' }
+/** A dot that carries news from one pill to another, once or on repeat. */
+function Packet({ from, to, repeat = false, delay = 0, size = 1 }) {
+  const dot = useRef(null)
+  const ends = useRef({ from, to })
+  useEffect(() => {
+    ends.current = { from, to }
+  })
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const at = { t: 0 }
+    const tween = gsap.to(at, {
+      t: 1, duration: repeat ? 1.8 : 0.9, delay, ease: 'power1.inOut', repeat: repeat ? -1 : 0, repeatDelay: 0.5,
+      onUpdate: () => {
+        if (!dot.current) return // just removed from the page
+        const { from: a, to: b } = ends.current
+        const m = bend(a, b)
+        const { t } = at
+        const mix = (k) => (1 - t) ** 2 * a[k] + 2 * (1 - t) * t * m[k] + t ** 2 * b[k]
+        dot.current.setAttribute('cx', mix('x'))
+        dot.current.setAttribute('cy', mix('y'))
+        dot.current.setAttribute('opacity', t > 0 && t < 1 ? 1 : 0)
+      },
+    })
+    return () => tween.kill()
+  }, [repeat, delay])
+  return <circle ref={dot} r={size} fill="#c8321f" stroke="#fff" strokeWidth="0.35" opacity="0" />
+}
 
 /**
  * All services as one connected system: point at a part to see what it does and which
@@ -55,7 +84,14 @@ export default function Ecosystem() {
   const [orders, setOrders] = useState([
     { id: 101, source: 'App', status: 'cooking', items: [{ name: 'Smash burger', qty: 1 }, { name: 'Cold coffee', qty: 2 }] },
   ])
+  const [turn, setTurn] = useState(0)
+  const [spinning, setSpinning] = useState(false)
+  const [moved, setMoved] = useState({}) // sample updates that have been made, as { 'pos-0': true }
+  const [news, setNews] = useState(null) // the last update, for the message and the dots
+  const spin = useRef(null)
+  const chips = useRef(null)
   const p = products.find((x) => x.id === active)
+  const spots = placeAll(turn)
   const Demo = demos[active]
 
   const place = (items, source) => {
@@ -67,6 +103,7 @@ export default function Ecosystem() {
 
   const pick = (id) => {
     setTour(false)
+    setNews(null)
     setActive(id)
   }
   // Links inside a demo jump to another service: keep keyboard focus with it.
@@ -77,10 +114,70 @@ export default function Ecosystem() {
   // Hovering a pill opens it straight away. Touch and keyboard use the click.
   const pickProps = (id) => ({
     onPointerEnter: (e) => {
-      if (e.pointerType === 'mouse') pick(id)
+      if (e.pointerType === 'mouse' && !spin.current?.on) pick(id)
     },
     onClick: () => pick(id),
   })
+
+  // Using a service's sample screen tells the services this one works with.
+  const moveRow = (i) => {
+    const key = `${active}-${i}`
+    setTour(false)
+    setMoved((m) => ({ ...m, [key]: !m[key] }))
+    setNews((n) => ({ row: i, n: (n?.n ?? 0) + 1 }))
+  }
+
+  // Phones: keep the chosen service in view in the row of buttons.
+  useEffect(() => {
+    const row = chips.current
+    const on = row?.querySelector('.is-on')
+    if (on && row.offsetParent) row.scrollTo({ left: on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2, behavior: 'smooth' })
+  }, [active])
+
+  // Drag the ring with the mouse to spin it. It always settles with the pills evenly placed.
+  const angleOf = (e) => {
+    const r = rootRef.current.querySelector('.eco-ring').getBoundingClientRect()
+    return (Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180) / Math.PI
+  }
+  const onSpinStart = (e) => {
+    if (e.pointerType === 'touch' || e.button !== 0) return
+    spin.current?.settle?.kill()
+    spin.current = { on: false, x: e.clientX, y: e.clientY, last: angleOf(e), turn, speed: 0 }
+  }
+  const onSpinMove = (e) => {
+    const s = spin.current
+    if (!s || !e.buttons || s.settle) return
+    if (!s.on) {
+      if (Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return
+      s.on = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+      setTour(false)
+      setSpinning(true)
+    }
+    const now = angleOf(e)
+    const by = (((now - s.last + 540) % 360) - 180) / 36
+    s.last = now
+    s.turn += by
+    s.speed = s.speed * 0.6 + by * 0.4
+    setTurn(s.turn)
+  }
+  const onSpinEnd = () => {
+    const s = spin.current
+    if (!s?.on) {
+      if (s && !s.settle) spin.current = null
+      return
+    }
+    setSpinning(false)
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    s.settle = gsap.to(s, {
+      turn: Math.round(s.turn + gsap.utils.clamp(-3, 3, s.speed * 9)), duration: reduce ? 0 : 0.9, ease: 'power3.out',
+      onUpdate: () => setTurn(s.turn),
+      onComplete: () => {
+        setTurn(s.turn)
+        spin.current = null
+      },
+    })
+  }
 
   const openDemo = () => {
     setTour(false)
@@ -127,6 +224,7 @@ export default function Ecosystem() {
   useEffect(() => {
     const onService = (e) => {
       setTour(false)
+        setNews(null)
       setActive(e.detail)
     }
     window.addEventListener('dv:service', onService)
@@ -138,7 +236,10 @@ export default function Ecosystem() {
     '--c-ink': `color-mix(in srgb, ${p.color}, #1c0a08 55%)`,
     '--c-soft': `color-mix(in srgb, ${p.color}, #fff 78%)`,
   }
+  const Scene = scenes[active]
   const at = spots[active]
+  const shared = p.links.map((id) => products.find((x) => x.id === id).name)
+  const told = `${shared.slice(0, -1).join(', ')}${shared.length > 1 ? ' and ' : ''}${shared.at(-1)} updated`
 
   return (
     <section id="services" ref={rootRef} data-bg="#fff1dc" className="overflow-x-clip px-5 py-24 text-[#2b1a14] sm:py-28" aria-labelledby="eco-title">
@@ -147,12 +248,12 @@ export default function Ecosystem() {
           <h2 id="eco-title" className="max-w-3xl text-[clamp(2.4rem,4.1vw,3.4rem)] font-extrabold leading-[1.02]">
             Everything your restaurant runs on, connected.
           </h2>
-          <p className="max-w-sm flex-none text-lg">Ten services, one system. Point at any part to see what it does and what it works with.</p>
+          <p className="max-w-sm flex-none text-lg">Ten services, one system. <span className="lg:hidden">Tap a part to see it working.</span><span className="max-lg:hidden">Point at a part to see it working, or spin the ring.</span></p>
         </div>
 
         <div className="mt-10 grid gap-8 lg:mt-14 lg:grid-cols-[1.12fr_1fr] lg:items-center lg:gap-14 xl:gap-20">
           {/* Phones and tablets: a row of chips. */}
-          <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:hidden" role="group" aria-label="Choose a service">
+          <div ref={chips} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 [scrollbar-width:none] lg:hidden" role="group" aria-label="Choose a service">
             {products.map((x) => (
               <button key={x.id} type="button" aria-pressed={x.id === active} {...pickProps(x.id)} className={`eco-pill min-h-11 flex-none ${x.id === active ? 'is-on' : ''}`}>
                 <span className="eco-icon"><Icon name={x.id} size={17} /></span>{x.name}
@@ -161,7 +262,7 @@ export default function Ecosystem() {
           </div>
 
           {/* Desktop: the ring. */}
-          <div className="eco-ring relative mx-auto hidden aspect-[100/78] w-full lg:block" style={{ maxWidth: 'max(480px, calc((100svh - 130px) / 0.78))' }} role="group" aria-label="Choose a service">
+          <div className={`eco-ring relative mx-auto hidden aspect-[100/78] w-full select-none lg:block ${spinning ? 'cursor-grabbing' : 'cursor-grab'}`} onPointerDown={onSpinStart} onPointerMove={onSpinMove} onPointerUp={onSpinEnd} onPointerCancel={onSpinEnd} style={{ maxWidth: 'max(480px, calc((100svh - 130px) / 0.78))' }} role="group" aria-label="Choose a service">
             <svg viewBox={`0 0 100 ${TALL}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
               <defs><radialGradient id="eco-glow"><stop offset="0.2" stopColor="#ff5a4e" stopOpacity="0.28" /><stop offset="1" stopColor="#ff5a4e" stopOpacity="0" /></radialGradient></defs>
               <circle cx="50" cy={MID} r="36" fill="url(#eco-glow)" />
@@ -172,17 +273,19 @@ export default function Ecosystem() {
               {p.links.map((id) => (
                 <g key={`${active}-${id}`} fill="none" stroke="#c8321f" strokeLinecap="round">
                   <path d={`M50 ${MID} L${spots[id].x} ${spots[id].y}`} strokeOpacity="0.3" strokeWidth="0.35" strokeDasharray="1 1.6" />
-                  <path className="eco-flow" d={curve(active, id)} strokeOpacity="0.75" strokeWidth="0.45" strokeDasharray="1 1.5" />
+                  <path className="eco-flow" d={curve(at, spots[id])} strokeOpacity="0.75" strokeWidth="0.45" strokeDasharray="1 1.5" />
                 </g>
               ))}
+              {p.links.map((id, i) => <Packet key={`${active}-${id}-dot`} from={at} to={spots[id]} repeat delay={0.3 + i * 0.35} />)}
+              {news && p.links.map((id) => <Packet key={`${active}-${id}-${news.n}`} from={at} to={spots[id]} size={1.7} />)}
               <path key={active} className="eco-flow" d={`M${at.x} ${at.y} L50 ${MID}`} stroke="#c8321f" strokeWidth="0.75" strokeLinecap="round" strokeDasharray="1.4 1.1" />
             </svg>
-            <div className="eco-core absolute left-1/2 top-1/2 grid aspect-square w-[27%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full">
-              <Dumpling size={104} color="#ff5a4e" look />
+            <div className="eco-core absolute left-1/2 top-1/2 aspect-square w-[27%] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ '--j': p.color }}>
+              <JellyCore color={p.color} form={p.form} toward={{ x: at.x - 50, y: at.y - MID }} cheer={news?.n ?? 0} className="absolute left-1/2 top-1/2 w-[122%] -translate-x-1/2 -translate-y-1/2" />
             </div>
             {products.map((x) => (
               <div key={x.id} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${spots[x.id].x}%`, top: `${(spots[x.id].y / TALL) * 100}%` }}>
-                <button type="button" aria-pressed={x.id === active} {...pickProps(x.id)} className={`eco-node eco-pill ${x.id === active ? 'is-on' : p.links.includes(x.id) ? 'is-linked' : ''}`}>
+                <button type="button" aria-pressed={x.id === active} {...pickProps(x.id)} className={`eco-node eco-pill ${x.id === active ? 'is-on' : p.links.includes(x.id) ? 'is-linked' : ''} ${news && p.links.includes(x.id) ? (news.n % 2 ? 'is-told-a' : 'is-told-b') : ''}`}>
                   <span className="eco-icon"><Icon name={x.id} size={17} /></span>{x.name}
                 </button>
               </div>
@@ -190,30 +293,20 @@ export default function Ecosystem() {
           </div>
 
           {/* What the chosen service does. Reading it stops the tour. */}
-          <div onPointerEnter={() => setTour(false)} className="min-w-0 lg:min-h-[560px]">
+          <div onPointerEnter={() => setTour(false)} className="min-w-0 lg:min-h-[590px]">
             <div key={active} className="demo-in">
               <p className="text-[15px] font-semibold text-[#a02615]">{p.group}</p>
               <h3 className="mt-2 text-[clamp(2.3rem,3.9vw,3.3rem)] font-extrabold leading-none">{p.name}</h3>
               <p className="mt-4 max-w-[30rem] text-[18px] leading-snug sm:min-h-[3.2rem]">{p.text}</p>
-              <ul className="mt-5 space-y-2.5">
-                {p.points.map((t) => (
-                  <li key={t} className="flex items-start gap-3 text-[16px] leading-snug"><Icon name="check" size={19} className="mt-px text-[#c8321f]" />{t}</li>
-                ))}
-              </ul>
-              <div className="mt-6 rounded-[24px] bg-white px-5 pb-2 pt-4 shadow-[0_16px_40px_rgb(43_26_20/0.09)]">
-                <p className="flex items-center justify-between pb-2.5 text-[13px] font-semibold text-[#7a5145]">Sample view<span className="h-2 w-2 rounded-full bg-[#1f8a55]" aria-hidden="true" /></p>
-                <ul>
-                  {p.sample.map(([name, detail, tag, tone]) => (
-                    <li key={name} className="grid grid-cols-[1fr_auto] items-center gap-x-3 border-t border-[#2b1a14]/10 py-3 text-[15px] sm:grid-cols-[1fr_1.35fr_88px]">
-                      <strong>{name}</strong>
-                      <span className="text-[#6b4a40] max-sm:row-start-2">{detail}</span>
-                      <span className={`justify-self-end whitespace-nowrap rounded-lg px-2.5 py-1 text-[13px] font-semibold max-sm:row-span-2 ${tones[tone]}`}>{tag}</span>
-                    </li>
-                  ))}
-                </ul>
+              <div className="mt-5 h-[330px] overflow-hidden rounded-[28px] shadow-[0_18px_44px_rgb(43_26_20/0.16)] sm:h-[300px]">
+                <Scene done={(i) => Boolean(moved[`${active}-${i}`])} tap={moveRow} />
               </div>
+              <p className="mt-3 flex items-center gap-2.5 text-[15px] font-semibold text-[#6b4a40] sm:min-h-[1.5rem]">
+                <span className="h-2 w-2 flex-none rounded-full bg-[#1f8a55]" aria-hidden="true" />
+                <span key={news?.n ?? 0} className="demo-pop" aria-live="polite">{news ? told : hints[active]}</span>
+              </p>
             </div>
-            <div className="mt-6 flex flex-wrap items-center gap-3">
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               <button type="button" onClick={openDemo} className="nav-cta relative flex min-h-12 items-center gap-2.5 rounded-full px-6 font-display text-[16px] font-extrabold text-white">
                 Try the live demo<Icon name="arrow" size={18} />
               </button>

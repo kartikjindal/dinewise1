@@ -5,7 +5,7 @@ import gsap from 'gsap'
 
 // Accessories Dumpling holds or wears for each service. Drawn on a 100×100 grid,
 // placed at the top-right of the body.
-const accessories = {
+export const accessories = {
   megaphone: (
     <g>
       <path d="M18 44 L70 20 L70 80 L18 56 Z" />

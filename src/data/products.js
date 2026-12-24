@@ -6,8 +6,6 @@ export const products = [
     title: 'Faster billing for every table.',
     text: 'Orders, GST bills and payments in one place, for dine-in, takeaway and delivery.',
     group: 'Restaurant operations',
-    points: ['GST bills for dine-in, takeaway and delivery', 'UPI, card and cash from one screen', 'Orders go straight to the kitchen'],
-    sample: [['Table 12', '2 guests, ₹651', 'Paid', 'green'], ['Table 6', '4 guests, ₹1,240', 'Open', 'red'], ['Takeaway', '1 item, ₹252', 'Ready', 'plain']],
     links: ['kitchen', 'reports', 'loyalty'],
   },
   {
@@ -15,8 +13,6 @@ export const products = [
     title: 'All orders in one kitchen queue.',
     text: 'Orders from the counter, app and phone arrive in one place, so nothing gets missed.',
     group: 'Restaurant operations',
-    points: ['Counter, app and phone orders in one queue', 'Dishes ticked off as they are cooked', 'Riders are told when an order is ready'],
-    sample: [['Order #1046', '3 dishes, counter', 'Late', 'red'], ['Order #1048', '2 dishes, app', 'Cooking', 'plain'], ['Order #1049', '1 dish, phone', 'Ready', 'green']],
     links: ['pos', 'app', 'calls', 'riders'],
   },
   {
@@ -24,8 +20,6 @@ export const products = [
     title: 'Direct orders through your own app.',
     text: 'Guests browse, order and track with you directly, and the customer details stay with you.',
     group: 'Ordering and delivery',
-    points: ['Your own name, logo and menu', 'Live order tracking for guests', 'Customer details stay with you'],
-    sample: [['Paneer pizza', '2 items, ₹560', 'New', 'red'], ['Meera’s order', 'Out for delivery', 'Live', 'green'], ['Saved address', 'Home', 'Reorder', 'plain']],
     links: ['kitchen', 'loyalty', 'riders'],
   },
   {
@@ -33,8 +27,6 @@ export const products = [
     title: 'A website that takes direct orders.',
     text: 'Your menu and brand, with a direct order button on every page.',
     group: 'Ordering and delivery',
-    points: ['Your menu and brand on your own domain', 'A direct order button on every page', 'Built to be found on Google'],
-    sample: [['Menu page', 'Prices match billing', 'Live', 'green'], ['Online order', '1 item, ₹290', 'New', 'red'], ['Table booking', 'Tonight, 8:30 pm', 'Booked', 'plain']],
     links: ['kitchen', 'marketing'],
   },
   {
@@ -42,8 +34,6 @@ export const products = [
     title: 'Every phone order answered.',
     text: 'An AI voice agent answers the call, takes the order and sends it to the kitchen.',
     group: 'Ordering and delivery',
-    points: ['Takes orders over the phone, dish by dish', 'Books tables and answers common questions', 'Passes the call to your team when needed'],
-    sample: [['Incoming call', 'New caller', 'Live', 'red'], ['Order #1052', '2 × Paneer pizza', 'New', 'plain'], ['Kitchen', 'Same queue as the app', 'Sent', 'green']],
     links: ['kitchen', 'pos'],
   },
   {
@@ -51,8 +41,6 @@ export const products = [
     title: 'Live tracking for every delivery.',
     text: 'Riders receive orders on their phone, and guests follow the delivery live.',
     group: 'Ordering and delivery',
-    points: ['Orders and addresses on the rider’s phone', 'Guests follow the delivery live', 'Every delivery added to your report'],
-    sample: [['Arjun', 'Order #1048, 12 min away', 'Live', 'red'], ['Ravi', 'Order #1045', 'Delivered', 'green'], ['Next order', 'Ready at the counter', 'Assign', 'plain']],
     links: ['app', 'reports'],
   },
   {
@@ -60,8 +48,6 @@ export const products = [
     title: 'Digital menus, updated from one place.',
     text: 'Update every screen at once, schedule menus by time and mark sold-out dishes in one tap.',
     group: 'Restaurant operations',
-    points: ['Every screen updated at once', 'Menus that change with the time of day', 'Sold-out dishes hidden in one tap'],
-    sample: [['Counter screen', 'Lunch menu', 'Live', 'green'], ['Window screen', 'Weekend offer', 'Scheduled', 'plain'], ['Tiramisu', 'All screens', 'Sold out', 'red']],
     links: ['pos', 'marketing'],
   },
   {
@@ -69,8 +55,6 @@ export const products = [
     title: 'Rewards that bring guests back.',
     text: 'Points, stamps and rewards, added automatically with every order.',
     group: 'Customer growth',
-    points: ['Points and stamps on every order', 'Rewards guests can see in your app', 'Offers for guests who stopped visiting'],
-    sample: [['Meera', '4 of 6 stamps', 'Active', 'green'], ['Free dessert', '2 more visits', 'Reward', 'red'], ['Kabir', 'Last visit 40 days ago', 'Win back', 'plain']],
     links: ['app', 'pos', 'marketing'],
   },
   {
@@ -78,8 +62,6 @@ export const products = [
     title: 'Clear sales reports, every day.',
     text: 'Sales by hour, channel and dish, available on your phone at any time.',
     group: 'Restaurant operations',
-    points: ['Sales by hour, channel and dish', 'Dine-in, app and phone compared', 'Available on your phone at any time'],
-    sample: [['Sales today', '112 orders', '₹48,250', 'green'], ['Busiest hour', '8 pm to 9 pm', 'Peak', 'red'], ['Top dish', 'Paneer pizza', '31 sold', 'plain']],
     links: ['pos', 'marketing'],
   },
   {
@@ -87,8 +69,6 @@ export const products = [
     title: 'Campaigns that bring in more guests.',
     text: 'Search, social and WhatsApp campaigns that lead guests to your website and app.',
     group: 'Customer growth',
-    points: ['Google, Instagram and WhatsApp campaigns', 'Guests led to your own website and app', 'Results you can check every week'],
-    sample: [['Google', 'Weekend offer', 'Running', 'green'], ['Instagram', 'New menu launch', 'Scheduled', 'plain'], ['WhatsApp', 'Message to regulars', 'Sent', 'red']],
     links: ['site', 'app', 'loyalty'],
   },
 ]

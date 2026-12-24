@@ -330,6 +330,13 @@ h3 {
   .eco-pill { gap: 7px; padding: 4px 12px 4px 4px; font-size: 13.5px; }
   .eco-icon { width: 28px; height: 28px; }
 }
+.eco-pill { cursor: pointer; transition: transform 0.25s cubic-bezier(0.34, 1.6, 0.64, 1), box-shadow 0.2s; }
+.eco-pill.is-on { transform: scale(1.07); }
+.is-told-a { animation: eco-told-a 0.6s 0.75s cubic-bezier(0.34, 1.6, 0.64, 1); }
+.is-told-b { animation: eco-told-b 0.6s 0.75s cubic-bezier(0.34, 1.6, 0.64, 1); }
+@keyframes eco-told-a { 40% { transform: scale(1.14); box-shadow: 0 0 0 9px rgb(255 90 78 / 0.25); } }
+@keyframes eco-told-b { 40% { transform: scale(1.14); box-shadow: 0 0 0 9px rgb(255 90 78 / 0.25); } }
+@media (prefers-reduced-motion: reduce) { .eco-pill { transition: none; } .is-told-a, .is-told-b { animation: none; } }
 .eco-pill.is-linked { border-color: rgb(200 50 31 / 0.6); box-shadow: 0 0 0 4px rgb(255 90 78 / 0.12); }
 .eco-pill.is-linked .eco-icon { background: #ffe0d9; }
 .eco-pill.is-on { background: linear-gradient(180deg, #e2533f, #c8321f 60%, #b02917); border-color: #b02917; color: #fff; box-shadow: inset 0 2px 0 rgb(255 255 255 / 0.35), 0 10px 24px rgb(200 50 31 / 0.35); }
@@ -385,13 +392,42 @@ h3 {
 .own-range::-webkit-slider-thumb { appearance: none; width: 28px; height: 28px; margin-top: -9px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--track, #c8321f), #fff 45%), var(--track, #c8321f) 65%); box-shadow: 0 3px 10px rgb(43 26 20 / 0.3); transition: transform 0.15s; }
 .own-range::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; background: radial-gradient(circle at 35% 28%, color-mix(in srgb, var(--track, #c8321f), #fff 45%), var(--track, #c8321f) 65%); box-shadow: 0 3px 10px rgb(43 26 20 / 0.3); }
 .own-range:hover::-webkit-slider-thumb { transform: scale(1.12); }
-.eco-core { background: rgb(255 255 255 / 0.55); box-shadow: inset 0 0 0 1.5px rgb(200 50 31 / 0.22), inset 0 0 0 11px rgb(255 224 217 / 0.8), 0 0 60px rgb(255 90 78 / 0.3); }
+.eco-core { background: color-mix(in srgb, var(--j) 20%, transparent); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--j) 35%, transparent), inset 0 0 0 11px color-mix(in srgb, var(--j) 16%, transparent), 0 0 60px color-mix(in srgb, var(--j) 42%, transparent); transition: --j 0.4s ease; }
+
+/* The jelly in the middle of the ring. --j is its colour, registered so that it can fade. */
+@property --j { syntax: '<color>'; inherits: true; initial-value: #ff5a4e; }
+.jelly { --c: var(--j); transition: --j 0.4s ease; outline-offset: -8px; }
+.jelly-a { stop-color: color-mix(in srgb, var(--j), #fff 62%); stop-opacity: 0.9; }
+.jelly-b { stop-color: color-mix(in srgb, var(--j), #fff 14%); stop-opacity: 0.88; }
+.jelly-c { stop-color: var(--j); stop-opacity: 0.94; }
+.jelly-d { stop-color: color-mix(in srgb, var(--j), #3a0610 34%); }
+.jelly-l { stop-color: color-mix(in srgb, var(--j), #fff 58%); }
+.jelly-cheek { fill: color-mix(in srgb, var(--j), #fff 55%); opacity: 0.75; }
+.jelly-drop { fill: var(--j); }
+.jelly-bubble { fill: rgb(255 255 255 / 0.28); stroke: rgb(255 255 255 / 0.65); stroke-width: 0.8; animation: jelly-bubble 5s ease-in-out infinite; }
+.jelly-eye { transform-box: fill-box; transform-origin: center; animation: dv-blink 4.5s infinite; }
+.jelly-prop { transform-box: fill-box; transform-origin: 30% 80%; animation: demo-stamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.dv-acc.jelly-acc { animation: none; filter: none; transform-origin: 0 0; stroke-width: 5; fill: #fff; }
+@keyframes jelly-bubble { 0% { transform: translateY(8px); opacity: 0; } 30%, 70% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .jelly, .eco-core { transition: none; } .jelly-bubble, .jelly-eye, .jelly-prop { animation: none; } }
 .plan-pop { transform-box: fill-box; transform-origin: 50% 100%; animation: demo-stamp 0.55s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes demo-in { from { opacity: 0; transform: translateY(14px); } }
 @keyframes demo-pop { from { opacity: 0; transform: scale(0.9) translateY(6px); } }
 @keyframes demo-stamp { from { opacity: 0; transform: scale(0.2); } }
 @keyframes demo-bar { from { transform: scaleY(0); } }
 @keyframes voice-bar { from { transform: scaleY(0.25); } to { transform: scaleY(1); } }
+/* The sample screen for each service. */
+.scene-rise { animation: demo-in 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.scene-bill { clip-path: polygon(0 0, 100% 0, 100% 100%, 91.6% 96%, 83.3% 100%, 75% 96%, 66.6% 100%, 58.3% 96%, 50% 100%, 41.6% 96%, 33.3% 100%, 25% 96%, 16.6% 100%, 8.3% 96%, 0 100%); animation: scene-bill 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+.scene-tilt { rotate: -2deg; animation: scene-tilt 0.6s cubic-bezier(0.34, 1.5, 0.64, 1); transition: rotate 0.3s; }
+.scene-tilt:hover { rotate: 0deg; }
+.scene-ping { animation: scene-ping 1.4s ease-out infinite; }
+.scene-ring { animation: pv-ring 1.4s infinite; }
+.scene-rider { transition: offset-distance 1.8s cubic-bezier(0.45, 0, 0.3, 1); }
+@keyframes scene-bill { from { transform: translateY(-60%); opacity: 0; } }
+@keyframes scene-tilt { from { transform: rotate(-9deg) scale(0.85); opacity: 0; } }
+@keyframes scene-ping { from { transform: scale(1); opacity: 0.6; } to { transform: scale(1.5); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .scene-rise, .scene-bill, .scene-tilt, .scene-ping, .scene-ring { animation: none; } .scene-rider { transition: none; } }
 @keyframes eco-flow { to { stroke-dashoffset: -5; } }
 
 .plan-dialog::backdrop { background: rgb(43 26 20 / 0.5); }
