@@ -2,9 +2,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Dumpling from './Dumpling'
 import { contact } from '@/data/site'
 import { openPlanner } from '@/lib/plan'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const empty = { name: '', email: '', restaurant: '', message: '' }
 
@@ -13,8 +16,25 @@ export default function Contact() {
   const [expanded, setExpanded] = useState(false)
   const [status, setStatus] = useState('idle') // idle | sending | success | error
   const [mood, setMood] = useState('idle')
+  const rootRef = useRef(null)
   const extraRef = useRef(null)
   const nameRef = useRef(null)
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.contact-in', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
   // The planner hands over a finished brief.
   useEffect(() => {
@@ -69,16 +89,16 @@ export default function Contact() {
     'w-full rounded-2xl bg-white/10 px-4 py-3.5 text-white outline-none ring-1 ring-white/20 placeholder:text-[#ffb8ab] focus:ring-2 focus:ring-white'
 
   return (
-    <section id="contact" data-bg="#ff8a7a" className="px-5 py-28 text-[#3d0f09]" aria-labelledby="contact-title">
+    <section id="contact" ref={rootRef} data-bg="#ff8a7a" className="px-5 py-14 text-[#3d0f09] sm:py-16" aria-labelledby="contact-title">
       <div className="mx-auto flex max-w-6xl flex-col items-center text-center">
-        <h2 id="contact-title" className="max-w-4xl text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold leading-[0.98]">
+        <h2 id="contact-title" className="contact-in max-w-4xl text-[clamp(2.75rem,6.5vw,5.5rem)] font-extrabold leading-[0.98]">
           Let’s get you fully booked.
         </h2>
-        <p className="mt-5 max-w-lg text-lg">
+        <p className="contact-in mt-5 max-w-lg text-lg">
           Tell us what your restaurant needs. Start with a free audit, and we’ll talk through a plan that fits.
         </p>
 
-        <div className="relative my-6 flex h-[260px] w-full items-center justify-center">
+        <div className="contact-in relative my-4 flex h-[220px] w-full items-center justify-center sm:h-[240px]">
           <div className="watermark absolute text-[clamp(5.5rem,18vw,15rem)]" aria-hidden="true">
             DineVibe
           </div>

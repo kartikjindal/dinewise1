@@ -46,7 +46,7 @@ export default function Numbers() {
     const root = rootRef.current
     const ctx = gsap.context(() => {
       if (reduce) return
-      gsap.from('.num-tile', { y: 80, rotate: (i) => (i % 2 ? 4 : -4), opacity: 0, duration: 0.9, stagger: 0.1, ease: 'back.out(1.5)', clearProps: 'transform', scrollTrigger: { trigger: root, start: 'top 65%' } })
+      gsap.from('.num-tile', { y: 60, rotate: (i) => (i % 2 ? 4 : -4), opacity: 0, duration: 0.8, stagger: 0.08, ease: 'back.out(1.4)', clearProps: 'transform,opacity', scrollTrigger: { trigger: root, start: 'top 82%' } })
       gsap.from('.num-grow', { scaleY: 0.555, transformOrigin: '50% 100%', duration: 1.4, ease: 'elastic.out(1, 0.5)', scrollTrigger: { trigger: '.num-bars', start: 'top 80%' } })
       root.querySelectorAll('[data-count]').forEach((el) => {
         const target = Number(el.dataset.count)
@@ -66,12 +66,12 @@ export default function Numbers() {
   }, [])
 
   return (
-    <section ref={rootRef} data-bg="#dbeaff" className="overflow-x-clip px-5 py-28 text-[#0f2f5f]" aria-labelledby="numbers-title">
+    <section ref={rootRef} data-bg="#dbeaff" className="overflow-x-clip px-5 py-10 text-[#0f2f5f] sm:py-14" aria-labelledby="numbers-title">
       <div className="mx-auto max-w-6xl">
         <h2 id="numbers-title" className="max-w-2xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
           We don’t guess. We measure.
         </h2>
-        <ul className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-[1fr_1.25fr]">
+        <ul className="mt-8 grid gap-4 sm:mt-10 md:grid-cols-2 lg:grid-cols-[1fr_1.25fr]">
           {stats.map((s, i) => (
             <li key={s.label} className={`num-tile flex flex-col justify-between gap-6 rounded-[36px] p-6 text-[#2b1a14] sm:p-8 ${i === 2 ? 'lg:order-4' : ''}`} style={{ background: s.color }}>
               <div>

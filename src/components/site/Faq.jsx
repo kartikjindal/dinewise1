@@ -20,13 +20,20 @@ export default function Faq() {
   const [at, setAt] = useState(0)
   const [ask, setAsk] = useState('')
   const rootRef = useRef(null)
-  const f = faqs[at]
+  const active = at ?? 0
+  const f = faqs[active]
   const Show = shows[f.id]
 
   const choose = (i, e) => {
-    setAt(i)
+    const isDesktop = window.matchMedia('(min-width: 1024px)').matches
+    if (!e) {
+      setAt(i)
+      return
+    }
+    const closing = !isDesktop && at === i
+    setAt(closing ? null : i)
     // On phones the answer above closes, which can carry the tapped question off screen.
-    if (e && !window.matchMedia('(min-width: 1024px)').matches) {
+    if (!isDesktop && !closing) {
       const el = e.currentTarget
       setTimeout(() => {
         const top = el.getBoundingClientRect().top
@@ -49,16 +56,16 @@ export default function Faq() {
   }, [])
 
   return (
-    <section id="faq" ref={rootRef} data-bg="#ffd8b5" className="overflow-x-clip px-5 py-24 text-[#2b1a14] sm:py-28" aria-labelledby="faq-title">
+    <section id="faq" ref={rootRef} data-bg="#ffd8b5" className="overflow-x-clip px-5 py-14 text-[#2b1a14] sm:py-16" aria-labelledby="faq-title">
       <div className="mx-auto max-w-[1360px] xl:px-6">
         <div className="flex flex-col justify-between gap-x-10 gap-y-4 lg:flex-row lg:items-end">
           <h2 id="faq-title" className="max-w-3xl text-[clamp(2.4rem,4.1vw,3.4rem)] font-extrabold leading-[1.02]">Questions restaurants ask us.</h2>
           <p className="max-w-sm flex-none text-lg">Choose a question to see the answer, or send us your own.</p>
         </div>
 
-        <div className="faq-grid mt-10 grid gap-6 lg:mt-20 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:gap-16">
+        <div className="faq-grid mt-10 grid gap-6 lg:mt-16 lg:grid-cols-[1.15fr_1fr] lg:gap-12 xl:gap-16">
           <div className="faq-card relative hidden lg:block">
-            <div className="faq-buddy pointer-events-none absolute -top-[84px] left-9"><Dumpling size={112} color="#ff7a1a" form="question" look mood={at % 2 ? 'shrug' : 'idle'} /></div>
+            <div className="faq-buddy pointer-events-none absolute -top-[84px] left-9"><Dumpling size={112} color="#ff7a1a" form="question" look mood={active % 2 ? 'shrug' : 'idle'} /></div>
             <div className="own-dark relative flex h-[570px] flex-col rounded-[32px] p-7 xl:h-[520px] text-white" aria-live="polite">
               <div key={f.id} className="play-in flex min-h-0 flex-1 flex-col">
                 <h3 className="text-[1.7rem] font-extrabold leading-tight">{f.q}</h3>

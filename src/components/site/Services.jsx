@@ -62,7 +62,7 @@ export default function Services() {
       id="marketing"
       ref={rootRef}
       data-bg={services[0].bg}
-      className="overflow-x-clip px-5 py-24 text-[#2b1a14] sm:py-28"
+      className="overflow-x-clip px-5 py-14 text-[#2b1a14] sm:py-16"
       style={{ '--c': color, '--c-ink': `color-mix(in srgb, ${color}, #1c0a08 62%)`, '--c-soft': `color-mix(in srgb, ${color}, #fff 80%)` }}
       aria-labelledby="svc-title"
     >
@@ -74,7 +74,7 @@ export default function Services() {
           <p className="max-w-sm flex-none text-lg">Six marketing services from one team. Point at one, then try it yourself.</p>
         </div>
 
-        <div className="svc-grid mt-10 grid gap-6 lg:mt-20 lg:grid-cols-[1fr_1.25fr] lg:gap-14 xl:gap-20">
+        <div className="svc-grid mt-10 grid gap-6 lg:mt-14 lg:grid-cols-[1fr_1.25fr] lg:gap-14 xl:gap-20">
           {/* Phones and tablets: a row of chips. */}
           <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] lg:hidden" role="group" aria-label="Choose a marketing service">
             {services.map((x, i) => (

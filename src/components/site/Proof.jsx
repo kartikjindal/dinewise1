@@ -1,17 +1,42 @@
 'use client'
 
+'use client'
+
+import { useEffect, useRef } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { showCase } from '@/lib/plan'
 import { proof } from '@/data/site'
 
+gsap.registerPlugin(ScrollTrigger)
+
 /** One real result per client, straight after the hero. Each opens its dashboard. */
 export default function Proof() {
+  const rootRef = useRef(null)
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.proof-item', {
+        y: 28,
+        opacity: 0,
+        duration: 0.6,
+        stagger: 0.06,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 88%' },
+      })
+    })
+    return () => mm.revert()
+  }, [])
+
   return (
-    <section data-bg="#ff8a7a" className="relative px-5 pb-20 pt-14 sm:pt-20 text-[#3d0f09]" aria-labelledby="proof-title">
+    <section ref={rootRef} data-bg="#ff8a7a" className="relative px-5 pb-12 pt-6 text-[#3d0f09] sm:pb-16 sm:pt-10" aria-labelledby="proof-title">
       <div className="mx-auto w-full max-w-[1360px] xl:px-6">
         <h2 id="proof-title" className="text-xl font-extrabold sm:text-2xl">Results from restaurants we work with</h2>
         <ul className="mt-4 grid gap-2.5 lg:grid-cols-5 lg:gap-3">
           {proof.map(({ id, client, metric, before, after }) => (
-            <li key={id}>
+            <li key={id} className="proof-item">
               <button
                 type="button"
                 onClick={() => showCase(id)}

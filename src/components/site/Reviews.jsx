@@ -1,8 +1,12 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Dumpling from './Dumpling'
 import { reviews } from '@/data/site'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const looks = [
   { bg: '#ffd9cf', body: '#ff5a4e', form: 'heart' },
@@ -19,9 +23,26 @@ export default function Reviews() {
   const [top, setTop] = useState(0)
   const [drag, setDrag] = useState(null) // { x, y } while held
   const [leaving, setLeaving] = useState(0) // -1 or 1 while a card flies off
+  const rootRef = useRef(null)
   const start = useRef(null)
   const timer = useRef(null)
   useEffect(() => () => clearTimeout(timer.current), [])
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.rev-in', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
   const select = (i) => {
     clearTimeout(timer.current)
@@ -63,9 +84,9 @@ export default function Reviews() {
   }
 
   return (
-    <section data-bg="#fff4e0" className="overflow-x-clip px-5 py-28 text-[#2b1a14]" aria-labelledby="reviews-title">
-      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
-        <div>
+    <section ref={rootRef} data-bg="#fff4e0" className="overflow-x-clip px-5 py-14 text-[#2b1a14] sm:py-16" aria-labelledby="reviews-title">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+        <div className="rev-in">
           <h2 id="reviews-title" className="text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
             Don’t take our word for it.
           </h2>
@@ -89,7 +110,7 @@ export default function Reviews() {
           </ul>
         </div>
 
-        <div>
+        <div className="rev-in">
           <ul className="relative mx-auto h-[430px] w-full max-w-[520px] select-none sm:h-[400px]">
             {reviews.map((r, i) => {
               const depth = (i - top + n) % n

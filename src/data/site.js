@@ -133,31 +133,31 @@ export const reviews = [
     name: 'Paper & Pie',
     when: '2 months ago',
     quote:
-      'DineVibe Studio completely transformed our digital presence. Within 3 months, our Zomato orders doubled and footfall across all our Bangalore outlets skyrocketed. They truly understand cafe aesthetics.',
+      'Been working with DineVibe for our Bangalore cafes over the last few months. Our Zomato orders are roughly double what they used to be, and the Instagram reels actually feel like our space instead of generic food templates.',
   },
   {
     name: 'TART Bengaluru',
     when: '3 weeks ago',
     quote:
-      "The team is exceptional. They launched our Summer Patisserie campaign which resulted in pre-orders selling out in less than 24 hours. Best ROI we've ever seen.",
+      'We needed help getting word out for our summer box pre-orders. They shot the menu, ran the local ads, and we sold out the first batch in under a day. Super easy team to work with.',
   },
   {
     name: 'Vanamo',
     when: '4 months ago',
     quote:
-      'We brought them on to handle social media and ROAS increased by 2.5x within the first quarter. Their strategies for combining global cuisine imagery with local ad targeting brought incredible results.',
+      'They redid our Swiggy and Zomato photos and cleaned up the menu layout, and people actually started ordering our mains instead of just coffee. Repeat orders went up noticeably after month two.',
   },
   {
     name: 'Big Bean Cafe',
     when: '1 month ago',
     quote:
-      'Highly recommended for any roastery. They optimized our Swiggy/Zomato profiles to perfection and helped open our newest outlet with a line out the door.',
+      'Sorted out our Google listing and delivery app pages before we opened the second outlet. Opening weekend had a proper queue outside, and we still get steady walk-ins from local search.',
   },
   {
     name: 'The Illusion Cafe',
     when: '5 months ago',
     quote:
-      'DineVibe Studio is the real deal. They built incredible hype on Instagram for our official launch and manage our WhatsApp CRM seamlessly. Diners keep returning.',
+      'Started with them before our launch for Instagram and WhatsApp updates. Guests still reply to the weekend messages and actually show up with their friends, which beats running random discounts.',
   },
 ]
 

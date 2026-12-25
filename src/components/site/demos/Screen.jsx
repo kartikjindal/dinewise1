@@ -13,6 +13,19 @@ export function Screen({ title, meta, children, className = 'p-4' }) {
   )
 }
 
+export const dishPhotoUrl = (id, size = 240) =>
+  `https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${size}&q=75`
+
 export function DishPhoto({ id, size = 240, className = '' }) {
-  return <Image src={`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${size}&q=75`} alt="" width={size} height={size} className={`object-cover ${className}`} />
+  return (
+    <Image
+      src={dishPhotoUrl(id, size)}
+      alt=""
+      width={size}
+      height={size}
+      unoptimized
+      loading="eager"
+      className={`bg-[#f3e5d8] object-cover ${className}`}
+    />
+  )
 }
