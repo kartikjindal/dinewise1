@@ -8,7 +8,8 @@ import Icon from './Icon'
 import { AppDemo, CallsDemo, KitchenDemo, PosDemo, RidersDemo } from './demos/OrderDemos'
 import { LoyaltyDemo, MarketingDemo, ReportsDemo, SignageDemo, SiteDemo } from './demos/BrandDemos'
 import { hints, scenes } from './demos/ServiceScenes'
-import { products } from '@/data/products'
+import { dishPhotoUrl } from './demos/Screen'
+import { dishes, products } from '@/data/products'
 import { openPlanner } from '@/lib/plan'
 import { scrollToTarget } from '@/components/SmoothScrollProvider'
 
@@ -93,6 +94,13 @@ export default function Ecosystem() {
   const p = products.find((x) => x.id === active)
   const spots = placeAll(turn)
   const Demo = demos[active]
+
+  useEffect(() => {
+    dishes.forEach((d) => {
+      const img = new window.Image()
+      img.src = dishPhotoUrl(d.photo, 400)
+    })
+  }, [])
 
   const place = (items, source) => {
     const id = 101 + orders.length
@@ -242,7 +250,7 @@ export default function Ecosystem() {
   const told = `${shared.slice(0, -1).join(', ')}${shared.length > 1 ? ' and ' : ''}${shared.at(-1)} updated`
 
   return (
-    <section id="services" ref={rootRef} data-bg="#fff1dc" className="overflow-x-clip px-5 py-24 text-[#2b1a14] sm:py-28" aria-labelledby="eco-title">
+    <section id="services" ref={rootRef} data-bg="#fff1dc" className="overflow-x-clip px-5 py-14 text-[#2b1a14] sm:py-16" aria-labelledby="eco-title">
       <div className="mx-auto max-w-[1360px] xl:px-6">
         <div className="flex flex-col justify-between gap-x-10 gap-y-4 lg:flex-row lg:items-end">
           <h2 id="eco-title" className="max-w-3xl text-[clamp(2.4rem,4.1vw,3.4rem)] font-extrabold leading-[1.02]">

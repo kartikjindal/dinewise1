@@ -2,8 +2,11 @@
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Dumpling from './Dumpling'
 import { dayBlocks } from '@/data/site'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const bodyColors = ['#ff7a45', '#3fb950', '#2f80ff', '#ffb703', '#8f5cff']
 const last = dayBlocks.length - 1
@@ -34,7 +37,26 @@ export default function DayTimeline() {
       document.body.style.setProperty('--page', b.bg)
       gsap.to(document.body, { backgroundColor: b.bg, duration: 0.5, overwrite: true })
     }
+    return () => {
+      // handled below
+    }
   }, [b.bg])
+
+  useEffect(() => {
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.day-in', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.08,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
+      })
+    })
+    return () => mm.revert()
+  }, [])
 
   const follow = (e) => {
     const r = svgRef.current.getBoundingClientRect()
@@ -49,14 +71,14 @@ export default function DayTimeline() {
   }
 
   return (
-    <section id="day" ref={rootRef} data-bg={dayBlocks[0].bg} className="overflow-x-clip px-5 py-24 transition-colors duration-500 sm:py-28" style={{ color: b.ink }} aria-labelledby="day-title">
+    <section id="day" ref={rootRef} data-bg={dayBlocks[0].bg} className="overflow-x-clip px-5 py-10 transition-colors duration-500 sm:py-14" style={{ color: b.ink }} aria-labelledby="day-title">
       <div className="mx-auto max-w-6xl">
-        <h2 id="day-title" className="max-w-3xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
+        <h2 id="day-title" className="day-in max-w-3xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
           It changes with your day.
         </h2>
-        <p className="mt-4 max-w-xl text-lg">Say you run a busy café. Drag the sun to see who DineVibe becomes next.</p>
+        <p className="day-in mt-4 max-w-xl text-lg">Say you run a busy café. Drag the sun to see who DineVibe becomes next.</p>
 
-        <div className="mt-8 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
+        <div className="day-in mt-8 grid items-center gap-8 lg:grid-cols-[1.1fr_1fr] lg:gap-16">
           <div>
             <div className="relative">
               <svg ref={svgRef} viewBox="0 0 400 240" className="block w-full overflow-visible" aria-hidden="true">
@@ -106,7 +128,7 @@ export default function DayTimeline() {
             </div>
           </div>
 
-          <div key={index} className="demo-in flex min-h-[430px] flex-col items-start gap-4 sm:min-h-[400px]" aria-live="polite">
+          <div key={index} className="demo-in flex flex-col items-start gap-4 lg:min-h-[380px]" aria-live="polite">
             <p className="ask max-w-[90%] rounded-[28px] px-6 py-3.5 text-lg text-white" style={{ background: b.ink }}>“{b.ask}”</p>
             <h3 className="text-[clamp(2rem,3.6vw,2.9rem)] font-extrabold leading-[1.05]">{b.title}</h3>
             <p className="text-lg leading-relaxed">{b.body}</p>

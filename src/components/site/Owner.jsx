@@ -21,20 +21,22 @@ export default function Owner() {
   useEffect(() => {
     const ctx = gsap.context(() => {
       gsap.from('.own-card', {
-        y: 60,
+        y: 48,
         rotate: -4,
         opacity: 0,
-        duration: 0.9,
+        duration: 0.8,
         ease: 'back.out(1.6)',
-        scrollTrigger: { trigger: rootRef.current, start: 'top 65%' },
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
       })
       gsap.from('.own-item', {
-        x: 40,
+        x: 32,
         opacity: 0,
-        duration: 0.7,
-        stagger: 0.12,
+        duration: 0.65,
+        stagger: 0.1,
         ease: 'power3.out',
-        scrollTrigger: { trigger: rootRef.current, start: 'top 60%' },
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 78%' },
       })
     }, rootRef)
     return () => ctx.revert()
@@ -67,12 +69,12 @@ export default function Owner() {
     <section
       ref={rootRef}
       data-bg="#c9b3ff"
-      className="overflow-x-clip px-5 py-28 text-[#33155b]"
+      className="overflow-x-clip px-5 py-14 text-[#33155b] sm:py-16"
       aria-labelledby="owner-title"
     >
-      <div className="mx-auto grid max-w-6xl items-center gap-14 md:grid-cols-2">
-        <div className="relative flex min-h-[520px] items-end justify-center">
-          <div className="own-card glass absolute left-0 top-0 z-10 flex max-w-[340px] flex-col gap-4 rounded-[28px] p-6 text-center shadow-[0_24px_48px_rgb(51_21_91/0.18)]">
+      <div className="mx-auto grid max-w-6xl items-center gap-10 md:grid-cols-2 md:gap-14">
+        <div className="relative flex flex-col items-center gap-6 md:min-h-[500px] md:justify-end">
+          <div className="own-card glass z-10 flex w-full max-w-[340px] flex-col gap-3 rounded-[28px] p-5 text-center shadow-[0_24px_48px_rgb(51_21_91/0.18)] md:absolute md:left-0 md:top-0 md:gap-4 md:p-6">
             <p className="font-display text-lg font-bold leading-snug">
               Your weekend offer is ready for your WhatsApp regulars. Send it?
             </p>

@@ -4,11 +4,14 @@ import { useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { createPortal } from 'react-dom'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { caseStudies } from '@/data/caseStudies'
 import DashboardPanel from '@/components/dashboard/DashboardPanel'
 
+gsap.registerPlugin(ScrollTrigger)
+
 const summaries = {
-  paperandpie: 'Orders 1,250 → 2,850 a month. Monthly revenue ₹1.5L → ₹4.2L.',
+  paperandpie: 'Orders 1,250 → 2,850 a month. Ad conversion 1.2% → 3.1%.',
   tart: 'Pre-orders 45 → 280 a week. Footfall 320 → 950 a week.',
   vanamo: 'Zomato and Swiggy orders 450 → 1,150. Repeat customers 24% → 48%.',
   bigbean: 'Google local visits 850 → 2,400. Zomato click-through 4.2% → 8.6%.',
@@ -52,6 +55,17 @@ export default function Work() {
         },
       })
     })
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.work-in', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
+      })
+    })
     return () => mm.revert()
   }, [])
 
@@ -68,6 +82,8 @@ export default function Work() {
   }, [])
   const close = () => {
     dialogRef.current?.close()
+    setOpen(null)
+    window.__lenis?.start()
   }
 
   // The wrapper carries the id and colour: it stretches for the whole pin, the section doesn't.
@@ -75,10 +91,10 @@ export default function Work() {
     <div id="work" data-bg="#ffe1ec">
       <section
         ref={rootRef}
-        className="relative flex min-h-screen flex-col justify-center overflow-hidden pb-10 pt-24 text-[#5b0f2e]"
+        className="relative overflow-hidden py-14 text-[#5b0f2e] lg:flex lg:min-h-screen lg:flex-col lg:justify-center lg:py-16"
         aria-labelledby="work-title"
       >
-        <div className="mx-auto w-full max-w-6xl px-5">
+        <div className="work-in mx-auto w-full max-w-6xl px-5">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 id="work-title" className="text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
               Results our clients can measure.
@@ -87,7 +103,7 @@ export default function Work() {
           </div>
         </div>
 
-        <div className="mt-8 overflow-x-auto px-5 pb-4 lg:overflow-visible lg:pl-[max(1.25rem,calc((100vw-72rem)/2))]">
+        <div className="work-in mt-8 overflow-x-auto px-5 pb-4 lg:overflow-visible lg:pl-[max(1.25rem,calc((100vw-72rem)/2))]">
           <ul ref={trackRef} className="flex w-max gap-6">
             {caseStudies.map((c) => (
               <li key={c.id} className="w-[min(82vw,390px)]">
@@ -135,20 +151,23 @@ export default function Work() {
             window.__lenis?.start()
           }}
           onClick={(e) => e.target === dialogRef.current && close()}
+          data-lenis-prevent
           className="m-auto w-[min(96vw,1100px)] max-h-[90vh] overflow-y-auto rounded-[28px] bg-white p-0 backdrop:bg-black/40 backdrop:backdrop-blur-sm"
           aria-label={open ? `Growth dashboard for ${open.restaurant}` : 'Growth dashboard'}
         >
           {open && (
             <div className="relative">
-              <button
-                type="button"
-                onClick={close}
-                aria-label="Close dashboard"
-                className="absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center rounded-full bg-gray-100 hover:bg-gray-200"
-              >
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
-              </button>
-              <DashboardPanel isOpen data={open} />
+              <div className="pointer-events-none sticky top-0 z-30 -mb-14 flex justify-end px-3 pt-3">
+                <button
+                  type="button"
+                  onClick={close}
+                  aria-label="Close dashboard"
+                  className="pointer-events-auto grid h-11 w-11 place-items-center rounded-full bg-gray-100/95 shadow-sm backdrop-blur hover:bg-gray-200 active:scale-95"
+                >
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                </button>
+              </div>
+              <DashboardPanel key={open.id} isOpen data={open} onClose={close} />
             </div>
           )}
         </dialog>,

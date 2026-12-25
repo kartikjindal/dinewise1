@@ -1,13 +1,18 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import Dumpling from './Dumpling'
 import { launchSteps } from '@/data/products'
 import { openPlanner } from '@/lib/plan'
 
+gsap.registerPlugin(ScrollTrigger)
+
 /** Six steps from first call to launch. Dumpling walks to the one you point at. */
 export default function Steps() {
   const [at, setAt] = useState(0)
+  const rootRef = useRef(null)
   const s = launchSteps[at]
 
   // The navbar menu opens a step directly.
@@ -17,18 +22,34 @@ export default function Steps() {
     return () => window.removeEventListener('dv:step', onStep)
   }, [])
 
+  useEffect(() => {
+    const mm = gsap.matchMedia(rootRef)
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.steps-in', {
+        y: 36,
+        opacity: 0,
+        duration: 0.7,
+        stagger: 0.1,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: { trigger: rootRef.current, start: 'top 82%' },
+      })
+    })
+    return () => mm.revert()
+  }, [])
+
   const last = at === launchSteps.length - 1
   // Centre of each of the six equal columns.
   const left = ((at + 0.5) / launchSteps.length) * 100
 
   return (
-    <section id="steps" data-bg="#a9d4ff" className="overflow-x-clip px-5 py-24 text-[#0d2f5b] sm:py-28" aria-labelledby="steps-title">
+    <section id="steps" ref={rootRef} data-bg="#a9d4ff" className="overflow-x-clip px-5 py-14 text-[#0d2f5b] sm:py-16" aria-labelledby="steps-title">
       <div className="mx-auto max-w-6xl">
-        <h2 id="steps-title" className="max-w-4xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
+        <h2 id="steps-title" className="steps-in max-w-4xl text-[clamp(2.4rem,5vw,4.2rem)] font-extrabold leading-[1.02]">
           Six steps from first call to launch.
         </h2>
 
-        <div className="relative mt-8 pt-[104px] sm:pt-[150px]">
+        <div className="steps-in relative mt-8 pt-[104px] sm:pt-[150px]">
           <div className="absolute top-0 -translate-x-1/2 transition-[left] duration-500 ease-out motion-reduce:transition-none" style={{ left: `${left}%` }} aria-hidden="true">
             <Dumpling size={130} color="#2f80ff" form={s.form} className="max-sm:!h-[84px] max-sm:!w-[84px]" />
           </div>
@@ -54,7 +75,7 @@ export default function Steps() {
           </ol>
         </div>
 
-        <div className="mt-6 rounded-[32px] bg-white p-6 sm:p-9">
+        <div className="steps-in mt-6 rounded-[32px] bg-white p-6 sm:p-9">
           <div key={at} className="demo-in grid min-h-[330px] content-start gap-6 md:min-h-[125px] md:grid-cols-[1.1fr_1fr_1fr] md:gap-10" aria-live="polite">
             <h3 className="text-[clamp(1.8rem,3.2vw,2.6rem)] font-extrabold leading-[1.05]">{s.title}</h3>
             <div>
